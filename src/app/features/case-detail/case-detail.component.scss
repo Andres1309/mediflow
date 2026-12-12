@@ -1,0 +1,333 @@
+.detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.case-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .case-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.case-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.45rem;
+}
+
+.case-code,
+.triage-header-pill {
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--mf-radius-sm);
+}
+
+.case-code {
+  background: var(--mf-navy-900);
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.triage-header-pill {
+  background: var(--mf-teal-100);
+  color: var(--mf-teal-700);
+}
+
+.case-header h1 {
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  color: var(--mf-navy-900);
+  margin: 0 0 0.2rem;
+}
+
+.patient-age {
+  font-weight: 500;
+  color: var(--mf-text-secondary);
+}
+
+.case-timestamp,
+.recorded-obs,
+.muted-text {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--mf-text-muted);
+}
+
+.case-stage-summary {
+  background: var(--mf-surface-subtle);
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-md);
+  padding: 0.7rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stage-caption {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--mf-text-muted);
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .detail-layout {
+    grid-template-columns: 1.25fr 1fr;
+  }
+}
+
+.detail-main,
+.detail-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.info-grid,
+.medical-summary-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .info-grid,
+  .medical-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.info-full {
+  grid-column: 1 / -1;
+}
+
+dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mf-text-muted);
+  margin-bottom: 0.15rem;
+}
+
+dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.eps-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--mf-navy-900);
+  font-weight: 700;
+}
+
+.section-divider {
+  border: 0;
+  border-top: 1px solid var(--mf-border);
+  margin: 1.15rem 0;
+}
+
+.clinical-text-blocks,
+.background-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.text-block h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--mf-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.text-block p {
+  margin: 0;
+  font-size: 0.93rem;
+}
+
+.complaint-lead {
+  font-weight: 700;
+  color: var(--mf-navy-900);
+}
+
+.meta-pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface-subtle);
+  border: 1px solid var(--mf-border);
+}
+
+@media (min-width: 640px) {
+  .meta-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.meta-label,
+.meta-sub {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--mf-text-muted);
+}
+
+.allergy-alert {
+  color: var(--mf-danger-700);
+  font-weight: 700;
+}
+
+.stage-card {
+  border-top: 4px solid var(--mf-teal-600);
+}
+
+.stage-medical {
+  border-top-color: var(--mf-navy-900);
+}
+
+.stage-callout {
+  background: var(--mf-warning-50);
+  border: 1px solid var(--mf-warning-border);
+  border-radius: var(--mf-radius-md);
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stage-callout p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--mf-warning-700);
+}
+
+.recorded-assessment,
+.medical-record-box {
+  background: var(--mf-navy-50);
+  border: 1px solid var(--mf-navy-100);
+  border-radius: var(--mf-radius-md);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.medical-record-box {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+}
+
+.medical-record-box p {
+  margin: 0;
+}
+
+.recorded-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.triage-pill {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--mf-navy-900);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.recorded-time {
+  font-size: 0.78rem;
+  color: var(--mf-text-muted);
+}
+
+.recorded-prof {
+  margin: 0 0 0.35rem;
+  font-size: 0.86rem;
+}
+
+.correction-btn {
+  margin-top: 0.75rem;
+}
+
+.form-note {
+  font-size: 0.82rem;
+  color: var(--mf-text-secondary);
+  background: var(--mf-surface-subtle);
+  border-left: 3px solid var(--mf-teal-600);
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--mf-radius-sm);
+  margin-bottom: 1rem;
+}
+
+.triage-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  border-radius: var(--mf-radius-md);
+  border: 1px solid var(--mf-border);
+}
+
+.triage-selector.is-invalid {
+  border-color: var(--mf-danger-600);
+  background: var(--mf-danger-50);
+}
+
+.triage-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'radio title'
+    'radio desc';
+  column-gap: 0.55rem;
+  align-items: center;
+  padding: 0.42rem 0.6rem;
+  border-radius: var(--mf-radius-sm);
+  cursor: pointer;
+}
+
+.triage-option input { grid-area: radio; }
+.triage-option-title { grid-area: title; font-size: 0.86rem; font-weight: 700; color: var(--mf-navy-900); }
+.triage-option small { grid-area: desc; font-size: 0.75rem; color: var(--mf-text-secondary); }
+.triage-option:has(input:checked) { background: var(--mf-teal-50); outline: 1px solid var(--mf-teal-500); }
+
+.form-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.submit-full-btn {
+  width: 100%;
+  margin-top: 0.9rem;
+}

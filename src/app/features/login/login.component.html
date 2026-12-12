@@ -1,0 +1,88 @@
+<div class="mf-container mf-page login-page">
+  <div class="mf-card login-card">
+    <div class="login-brand">
+      <span class="login-brand-mark" aria-hidden="true">
+        <app-icon name="brand" [size]="26" [strokeWidth]="2.2" />
+      </span>
+      <div>
+        <span class="brand-name">MediFlow</span>
+        <span class="brand-area">Servicio de Urgencias</span>
+      </div>
+    </div>
+
+    <div class="login-header">
+      <h1>Acceso al personal de enfermería</h1>
+      <p>
+        Inicia sesión con tus credenciales institucionales para consultar la recepción de casos y
+        registrar valoraciones clínicas.
+      </p>
+    </div>
+
+    @if (authError(); as errorMsg) {
+      <app-alert-banner variant="danger" title="No fue posible iniciar sesión" [message]="errorMsg" />
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="mf-form-grid">
+        <div class="mf-field">
+          <label for="loginEmail" class="mf-label">
+            Correo electrónico <span class="mf-required">*</span>
+          </label>
+          <input
+            id="loginEmail"
+            type="email"
+            class="mf-input"
+            formControlName="email"
+            placeholder="nombre@mediflow.test"
+            autocomplete="username"
+            [class.is-invalid]="hasError(loginForm.controls.email)"
+          />
+          @if (hasError(loginForm.controls.email)) {
+            <span class="mf-error-text">{{ getEmailError() }}</span>
+          }
+        </div>
+
+        <div class="mf-field">
+          <label for="loginPassword" class="mf-label">
+            Contraseña <span class="mf-required">*</span>
+          </label>
+          <div class="password-wrapper">
+            <input
+              id="loginPassword"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="mf-input password-input"
+              formControlName="password"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              [class.is-invalid]="hasError(loginForm.controls.password)"
+            />
+            <button
+              type="button"
+              class="toggle-password-btn"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [attr.aria-pressed]="showPassword()"
+            >
+              <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+            </button>
+          </div>
+          @if (hasError(loginForm.controls.password)) {
+            <span class="mf-error-text">{{ getPasswordError() }}</span>
+          }
+        </div>
+      </div>
+
+      <button type="submit" class="mf-btn mf-btn-primary mf-btn-lg login-submit-btn">
+        <app-icon name="lock" [size]="18" />
+        <span>Iniciar sesión</span>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <a routerLink="/" class="mf-back-link">
+        <app-icon name="arrow-left" [size]="16" />
+        <span>Regresar al inicio</span>
+      </a>
+    </div>
+  </div>
+</div>

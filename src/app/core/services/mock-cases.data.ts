@@ -1,0 +1,541 @@
+import { EmergencyCase } from '../models';
+
+/**
+ * Fictional cases representing all stages of the MediFlow emergency care workflow.
+ * Zero real patient data is used.
+ */
+export const INITIAL_MOCK_CASES: EmergencyCase[] = [
+  {
+    id: 'case-mf-001',
+    caseNumber: 'MF-2026-0001',
+    registeredAt: '2026-12-11T18:55:00-05:00',
+    operationalStatus: 'PENDING_NURSING_REVIEW',
+    patient: {
+      id: 'pat-001',
+      documentType: 'Cédula de Ciudadanía',
+      documentNumber: '79451208',
+      firstName: 'Carlos',
+      lastName: 'Rodríguez',
+      birthDate: '1978-05-14',
+      sex: 'Masculino',
+      phone: '3104458921',
+      healthEntity: 'EPS SURA',
+      email: 'carlos.rodriguez.ejemplo@ejemplo.invalid',
+    },
+    chiefComplaint: 'Dolor en el pecho',
+    symptomsDescription:
+      'Dolor torácico opresivo en el centro del pecho desde hace aproximadamente 40 minutos acompañado de dificultad respiratoria leve al caminar y sudoración fría.',
+    symptomOnsetAt: '2026-12-11T18:15:00',
+    previouslyTreatedForReason: false,
+    medicalHistory: 'Hipertensión arterial en seguimiento ambulatorio.',
+    currentMedications: 'Losartán 50 mg cada 24 horas.',
+    knownAllergies: 'Penicilina (rash cutáneo referido).',
+    aiSummary: {
+      reportedSymptoms: [
+        'Motivo principal referido: Dolor en el pecho',
+        'Dolor torácico opresivo en el centro del pecho',
+        'Dificultad respiratoria leve al caminar y sudoración fría',
+      ],
+      evolutionTime: 'Aproximadamente 40 minuto(s) antes del pre-registro',
+      relevantInformation: [
+        'Paciente de 48 años.',
+        'Atención previa por el mismo motivo: No reportada.',
+        'Afiliación en salud: EPS SURA.',
+        'Antecedentes referidos: Hipertensión arterial en seguimiento ambulatorio.',
+        'Medicación actual declarada: Losartán 50 mg cada 24 horas.',
+        'Alergias declaradas: Penicilina (rash cutáneo referido).',
+      ],
+      areasForProfessionalReview: [
+        'Evaluación inmediata presencial de síntomas torácicos y patrón respiratorio por profesional sanitario.',
+        'Confirmar signos vitales iniciales y características exactas del dolor referido.',
+        'Conciliar medicación habitual y alergia declarada a penicilina.',
+      ],
+      generatedAt: '2026-12-11T18:55:00-05:00',
+      sourceLabel: 'Información generada por IA',
+      disclaimer:
+        'Análisis informativo generado a partir de lo reportado por el paciente. No asigna ni recomienda nivel de triage y no sustituye la valoración clínica.',
+    },
+    alertSignals: [
+      {
+        id: 'alert-mf-001-cardio',
+        code: 'CARDIOPULMONARY_SYMPTOMS',
+        title: 'Dolor torácico y dificultad respiratoria reportados',
+        description:
+          'El paciente reporta dolor en el pecho acompañado de dificultad respiratoria. Esta señal requiere evaluación presencial prioritaria por personal sanitario.',
+        severity: 'immediate_review',
+        requiresProfessionalEvaluation: true,
+        clinicalDisclaimer:
+          'Señal orientativa para revisión profesional. No asigna triage ni sustituye la evaluación presencial; no se debe retrasar la atención.',
+      },
+      {
+        id: 'alert-mf-001-allergy',
+        code: 'ALLERGY_DECLARED',
+        title: 'Alergia farmacológica declarada',
+        description:
+          'El paciente refirió antecedente de alergia a penicilina. Verificar antes de cualquier indicación clínica.',
+        severity: 'info',
+        requiresProfessionalEvaluation: true,
+        clinicalDisclaimer:
+          'Dato declarativo pendiente de verificación por el equipo sanitario.',
+      },
+    ],
+    history: [
+      {
+        id: 'hist-001-1',
+        caseId: 'case-mf-001',
+        actionType: 'PATIENT_REGISTERED',
+        title: 'Registro del paciente',
+        description:
+          'El paciente completó el pre-registro digital con motivo: Dolor en el pecho. Caso pendiente de revisión de enfermería.',
+        actor: 'Portal Paciente MediFlow',
+        timestamp: '2026-12-11T18:55:00-05:00',
+      },
+    ],
+  },
+  {
+    id: 'case-mf-002',
+    caseNumber: 'MF-2026-0002',
+    registeredAt: '2026-12-11T19:08:00-05:00',
+    operationalStatus: 'NURSING_REVIEW_IN_PROGRESS',
+    patient: {
+      id: 'pat-002',
+      documentType: 'Cédula de Ciudadanía',
+      documentNumber: '1023984512',
+      firstName: 'Lucía',
+      lastName: 'Fernández Gómez',
+      birthDate: '1994-09-22',
+      sex: 'Femenino',
+      phone: '3158894120',
+      healthEntity: 'Sanitas',
+      email: 'lucia.fernandez.ejemplo@ejemplo.invalid',
+    },
+    chiefComplaint: 'Fiebre persistente y malestar general',
+    symptomsDescription:
+      'Fiebre alta cuantificada en casa desde anoche, escalofríos, dolor muscular generalizado y dos episodios de vómito hoy en la mañana.',
+    symptomOnsetAt: '2026-12-10T21:00:00',
+    previouslyTreatedForReason: false,
+    medicalHistory: 'Sin antecedentes crónicos reportados.',
+    currentMedications: 'Acetaminofén 500 mg hace 4 horas.',
+    knownAllergies: 'Ninguna conocida.',
+    aiSummary: {
+      reportedSymptoms: [
+        'Motivo principal referido: Fiebre persistente y malestar general',
+        'Fiebre alta y escalofríos desde la noche anterior',
+        'Dolor muscular generalizado y episodios de vómito',
+      ],
+      evolutionTime: 'Aproximadamente 22 hora(s) antes del pre-registro',
+      relevantInformation: [
+        'Paciente de 32 años.',
+        'Atención previa por el mismo motivo: No reportada.',
+        'Afiliación en salud: Sanitas.',
+        'Medicación actual declarada: Acetaminofén 500 mg hace 4 horas.',
+      ],
+      areasForProfessionalReview: [
+        'Control de temperatura corporal, estado de hidratación y tolerancia oral.',
+        'Confirmar ausencia de signos de alarma adicionales durante valoración presencial.',
+      ],
+      generatedAt: '2026-12-11T19:08:00-05:00',
+      sourceLabel: 'Información generada por IA',
+      disclaimer:
+        'Análisis informativo generado a partir de lo reportado por el paciente. No asigna ni recomienda nivel de triage y no sustituye la valoración clínica.',
+    },
+    alertSignals: [
+      {
+        id: 'alert-mf-002-fever',
+        code: 'PERSISTENT_FEVER_OR_PAIN',
+        title: 'Cuadro febril y vómito referidos',
+        description:
+          'Se reporta fiebre alta y episodios de vómito. Requiere verificación de signos vitales y estado de hidratación por personal sanitario.',
+        severity: 'attention',
+        requiresProfessionalEvaluation: true,
+        clinicalDisclaimer:
+          'Señal orientativa para revisión profesional. No representa diagnóstico ni sustituye la valoración clínica.',
+      },
+    ],
+    history: [
+      {
+        id: 'hist-002-1',
+        caseId: 'case-mf-002',
+        actionType: 'PATIENT_REGISTERED',
+        title: 'Registro del paciente',
+        description: 'Caso ingresado mediante formulario de pre-registro digital.',
+        actor: 'Portal Paciente MediFlow',
+        timestamp: '2026-12-11T19:08:00-05:00',
+      },
+      {
+        id: 'hist-002-2',
+        caseId: 'case-mf-002',
+        actionType: 'NURSING_REVIEW_STARTED',
+        title: 'Inicio de revisión de enfermería',
+        description: 'Enfermería inició la revisión de datos, signos vitales y análisis informativo.',
+        actor: 'Enf. Laura Méndez',
+        timestamp: '2026-12-11T19:14:00-05:00',
+      },
+    ],
+  },
+  {
+    id: 'case-mf-003',
+    caseNumber: 'MF-2026-0003',
+    registeredAt: '2026-12-11T18:20:00-05:00',
+    operationalStatus: 'PENDING_MEDICAL_ATTENTION',
+    patient: {
+      id: 'pat-003',
+      documentType: 'Cédula de Ciudadanía',
+      documentNumber: '52874109',
+      firstName: 'María Helena',
+      lastName: 'Cárdenas Ruiz',
+      birthDate: '1961-02-18',
+      sex: 'Femenino',
+      phone: '3207419632',
+      healthEntity: 'Nueva EPS',
+    },
+    chiefComplaint: 'Traumatismo en tobillo derecho tras caída',
+    symptomsDescription:
+      'Caída desde su propia altura en escaleras hace 2 horas. Presenta inflamación moderada en tobillo derecho y dolor intenso al intentar apoyar el pie.',
+    symptomOnsetAt: '2026-12-11T16:20:00',
+    previouslyTreatedForReason: false,
+    medicalHistory: 'Osteopenia diagnosticada en control de medicina general.',
+    currentMedications: 'Calcio + Vitamina D.',
+    aiSummary: {
+      reportedSymptoms: [
+        'Motivo principal referido: Traumatismo en tobillo derecho tras caída',
+        'Inflamación moderada en tobillo derecho',
+        'Dolor intenso al intentar apoyar el pie',
+      ],
+      evolutionTime: 'Aproximadamente 2 hora(s) antes del pre-registro',
+      relevantInformation: [
+        'Paciente de 65 años.',
+        'Atención previa por el mismo motivo: No reportada.',
+        'Afiliación en salud: Nueva EPS.',
+        'Antecedentes referidos: Osteopenia diagnosticada en control de medicina general.',
+      ],
+      areasForProfessionalReview: [
+        'Inspección física de extremidad inferior derecha, movilidad y perfusión distal.',
+        'Considerar edad y antecedente de osteopenia durante la revisión clínica.',
+      ],
+      generatedAt: '2026-12-11T18:20:00-05:00',
+      sourceLabel: 'Información generada por IA',
+      disclaimer:
+        'Análisis informativo generado a partir de lo reportado por el paciente. No asigna ni recomienda nivel de triage y no sustituye la valoración clínica.',
+    },
+    alertSignals: [
+      {
+        id: 'alert-mf-003-trauma',
+        code: 'BLEEDING_OR_TRAUMA',
+        title: 'Evento traumático con limitación funcional',
+        description:
+          'Se describe caída con inflamación y limitación para el apoyo. Requiere revisión presencial por personal sanitario.',
+        severity: 'attention',
+        requiresProfessionalEvaluation: true,
+        clinicalDisclaimer:
+          'Señal orientativa para revisión profesional. La clasificación clínica corresponde al profesional.',
+      },
+    ],
+    professionalAssessment: {
+      id: 'assess-003',
+      responsibleProfessional: 'Enf. Laura Méndez',
+      observations:
+        'Edema perimaleolar derecho sin herida abierta. Pulsos distales presentes. Inmovilización provisional aplicada en espera de valoración médica.',
+      triageClassification: 'III',
+      assessedAt: '2026-12-11T18:38:00',
+      recordedAt: '2026-12-11T18:40:00-05:00',
+    },
+    history: [
+      {
+        id: 'hist-003-1',
+        caseId: 'case-mf-003',
+        actionType: 'PATIENT_REGISTERED',
+        title: 'Registro del paciente',
+        description: 'Pre-registro recibido con motivo: Traumatismo en tobillo derecho tras caída.',
+        actor: 'Portal Paciente MediFlow',
+        timestamp: '2026-12-11T18:20:00-05:00',
+      },
+      {
+        id: 'hist-003-2',
+        caseId: 'case-mf-003',
+        actionType: 'NURSING_REVIEW_STARTED',
+        title: 'Inicio de revisión de enfermería',
+        description: 'Paciente ingresada a módulo de valoración inicial de enfermería.',
+        actor: 'Enf. Laura Méndez',
+        timestamp: '2026-12-11T18:30:00-05:00',
+      },
+      {
+        id: 'hist-003-3',
+        caseId: 'case-mf-003',
+        actionType: 'NURSING_ASSESSMENT_RECORDED',
+        title: 'Valoración de enfermería registrada',
+        description: 'Observaciones iniciales y toma de signos vitales documentadas por enfermería.',
+        actor: 'Enf. Laura Méndez',
+        timestamp: '2026-12-11T18:40:00-05:00',
+      },
+      {
+        id: 'hist-003-4',
+        caseId: 'case-mf-003',
+        actionType: 'TRIAGE_ASSIGNED',
+        title: 'Asignación manual de Triage III',
+        description:
+          'Clasificación clínica Triage III asignada manualmente. Caso pasa a Pendiente de atención médica.',
+        actor: 'Enf. Laura Méndez',
+        timestamp: '2026-12-11T18:40:00-05:00',
+      },
+    ],
+  },
+  {
+    id: 'case-mf-004',
+    caseNumber: 'MF-2026-0004',
+    registeredAt: '2026-12-11T17:40:00-05:00',
+    operationalStatus: 'MEDICAL_ATTENTION_IN_PROGRESS',
+    patient: {
+      id: 'pat-004',
+      documentType: 'Tarjeta de Identidad',
+      documentNumber: '1104569821',
+      firstName: 'Mateo',
+      lastName: 'Vargas Quintero',
+      birthDate: '2012-11-03',
+      sex: 'Masculino',
+      phone: '3112239087',
+      healthEntity: 'Otra',
+      healthEntityOther: 'Fondo de Bienestar Universitario',
+      email: 'acudiente.vargas.ejemplo@ejemplo.invalid',
+    },
+    chiefComplaint: 'Dolor abdominal en fosa ilíaca derecha',
+    symptomsDescription:
+      'Dolor abdominal progresivo desde la madrugada, inicialmente alrededor del ombligo y ahora localizado en el lado derecho del abdomen, acompañado de inapetencia.',
+    symptomOnsetAt: '2026-12-11T05:30:00',
+    previouslyTreatedForReason: false,
+    aiSummary: {
+      reportedSymptoms: [
+        'Motivo principal referido: Dolor abdominal en fosa ilíaca derecha',
+        'Dolor abdominal progresivo migratorio hacia cuadrante inferior derecho',
+        'Inapetencia asociada desde el inicio del cuadro',
+      ],
+      evolutionTime: 'Aproximadamente 12 h 10 min antes del pre-registro',
+      relevantInformation: [
+        'Paciente de 14 años.',
+        'Atención previa por el mismo motivo: No reportada.',
+        'Afiliación en salud: Otra (Fondo de Bienestar Universitario).',
+      ],
+      areasForProfessionalReview: [
+        'Valoración abdominal presencial y verificación de signos vitales por personal de enfermería y medicina.',
+      ],
+      generatedAt: '2026-12-11T17:40:00-05:00',
+      sourceLabel: 'Información generada por IA',
+      disclaimer:
+        'Análisis informativo generado a partir de lo reportado por el paciente. No asigna ni recomienda nivel de triage y no sustituye la valoración clínica.',
+    },
+    alertSignals: [
+      {
+        id: 'alert-mf-004-pain',
+        code: 'PERSISTENT_FEVER_OR_PAIN',
+        title: 'Dolor abdominal progresivo reportado',
+        description:
+          'Cuadro de dolor abdominal localizado de varias horas de evolución que requiere evaluación clínica presencial.',
+        severity: 'attention',
+        requiresProfessionalEvaluation: true,
+        clinicalDisclaimer:
+          'Señal orientativa para revisión profesional. No sustituye la valoración presencial.',
+      },
+    ],
+    professionalAssessment: {
+      id: 'assess-004',
+      responsibleProfessional: 'Enf. Jefe Camila Salgado',
+      observations:
+        'Paciente consciente, orientado, acompañado por acudiente. Signos vitales estables al ingreso; refiere sensibilidad a la palpación en cuadrante inferior derecho.',
+      triageClassification: 'II',
+      assessedAt: '2026-12-11T17:58:00',
+      recordedAt: '2026-12-11T18:00:00-05:00',
+    },
+    medicalAttention: {
+      id: 'med-004',
+      attendingPhysician: 'Dr. Alejandro Ríos',
+      startedAt: '2026-12-11T18:10:00',
+      medicalObservations: 'Paciente ingresa a consultorio de urgencias para evaluación médica presencial.',
+      recordedAt: '2026-12-11T18:10:00-05:00',
+    },
+    history: [
+      {
+        id: 'hist-004-1',
+        caseId: 'case-mf-004',
+        actionType: 'PATIENT_REGISTERED',
+        title: 'Registro del paciente',
+        description: 'Registro completado por acudiente del paciente.',
+        actor: 'Portal Paciente MediFlow',
+        timestamp: '2026-12-11T17:40:00-05:00',
+      },
+      {
+        id: 'hist-004-2',
+        caseId: 'case-mf-004',
+        actionType: 'NURSING_REVIEW_STARTED',
+        title: 'Inicio de revisión de enfermería',
+        description: 'Personal de enfermería inició revisión de antecedentes y síntomas reportados.',
+        actor: 'Enf. Jefe Camila Salgado',
+        timestamp: '2026-12-11T17:48:00-05:00',
+      },
+      {
+        id: 'hist-004-3',
+        caseId: 'case-mf-004',
+        actionType: 'NURSING_ASSESSMENT_RECORDED',
+        title: 'Valoración de enfermería registrada',
+        description: 'Valoración inicial de enfermería registrada con control de signos vitales.',
+        actor: 'Enf. Jefe Camila Salgado',
+        timestamp: '2026-12-11T18:00:00-05:00',
+      },
+      {
+        id: 'hist-004-4',
+        caseId: 'case-mf-004',
+        actionType: 'TRIAGE_ASSIGNED',
+        title: 'Asignación manual de Triage II',
+        description:
+          'Clasificación clínica Triage II confirmada manualmente. Caso pasa a Pendiente de atención médica.',
+        actor: 'Enf. Jefe Camila Salgado',
+        timestamp: '2026-12-11T18:00:00-05:00',
+      },
+      {
+        id: 'hist-004-5',
+        caseId: 'case-mf-004',
+        actionType: 'MEDICAL_ATTENTION_STARTED',
+        title: 'Inicio de atención médica',
+        description: 'Dr. Alejandro Ríos inició la atención médica presencial.',
+        actor: 'Dr. Alejandro Ríos',
+        timestamp: '2026-12-11T18:10:00-05:00',
+      },
+    ],
+  },
+  {
+    id: 'case-mf-005',
+    caseNumber: 'MF-2026-0005',
+    registeredAt: '2026-12-11T16:10:00-05:00',
+    operationalStatus: 'COMPLETED',
+    patient: {
+      id: 'pat-005',
+      documentType: 'Cédula de Extranjería',
+      documentNumber: '55489210',
+      firstName: 'Sofía',
+      lastName: 'Paredes Navarro',
+      birthDate: '1988-08-09',
+      sex: 'Femenino',
+      phone: '3186543210',
+      healthEntity: 'Compensar',
+      email: 'sofia.paredes.ejemplo@ejemplo.invalid',
+    },
+    chiefComplaint: 'Reacción cutánea leve tras contacto con detergente',
+    symptomsDescription:
+      'Enrojecimiento y picazón localizada en antebrazos desde hace 3 horas tras manipular producto de limpieza doméstico. Sin dificultad para respirar ni inflamación facial.',
+    symptomOnsetAt: '2026-12-11T13:10:00',
+    previouslyTreatedForReason: true,
+    medicalHistory: 'Dermatitis de contacto previa hace dos años.',
+    knownAllergies: 'Sensibilidad a fragancias fuertes.',
+    aiSummary: {
+      reportedSymptoms: [
+        'Motivo principal referido: Reacción cutánea leve tras contacto con detergente',
+        'Enrojecimiento y picazón localizada en antebrazos',
+        'Paciente refiere ausencia de dificultad respiratoria o edema facial',
+      ],
+      evolutionTime: 'Aproximadamente 3 hora(s) antes del pre-registro',
+      relevantInformation: [
+        'Paciente de 38 años.',
+        'Atención previa por el mismo motivo: Sí reportada.',
+        'Afiliación en salud: Compensar.',
+        'Antecedentes referidos: Dermatitis de contacto previa hace dos años.',
+        'Alergias declaradas: Sensibilidad a fragancias fuertes.',
+      ],
+      areasForProfessionalReview: [
+        'Confirmar integridad de vía aérea y extensión cutánea durante valoración presencial.',
+        'Indagar manejo previo recibido en episodio anterior.',
+      ],
+      generatedAt: '2026-12-11T16:10:00-05:00',
+      sourceLabel: 'Información generada por IA',
+      disclaimer:
+        'Análisis informativo generado a partir de lo reportado por el paciente. No asigna ni recomienda nivel de triage y no sustituye la valoración clínica.',
+    },
+    alertSignals: [
+      {
+        id: 'alert-mf-005-allergy',
+        code: 'ALLERGY_DECLARED',
+        title: 'Alergias declaradas por el paciente',
+        description:
+          'El paciente reportó sensibilidad a fragancias fuertes. Confirmar durante la valoración.',
+        severity: 'info',
+        requiresProfessionalEvaluation: true,
+        clinicalDisclaimer:
+          'Dato declarativo pendiente de verificación clínica.',
+      },
+    ],
+    professionalAssessment: {
+      id: 'assess-005',
+      responsibleProfessional: 'Enf. Laura Méndez',
+      observations:
+        'Eritema localizado en ambos antebrazos sin compromiso sistémico ni respiratorio. Signos vitales dentro de parámetros esperados.',
+      triageClassification: 'IV',
+      assessedAt: '2026-12-11T16:28:00',
+      recordedAt: '2026-12-11T16:30:00-05:00',
+    },
+    medicalAttention: {
+      id: 'med-005',
+      attendingPhysician: 'Dr. Andrés Felipe Lozano',
+      startedAt: '2026-12-11T16:40:00',
+      completedAt: '2026-12-11T17:15:00',
+      medicalObservations:
+        'Evaluación médica presencial realizada. Lesiones cutáneas limitadas a antebrazos sin compromiso de vía aérea.',
+      outcomeOrClosure: 'Egreso de urgencias con indicaciones y signos de alarma entregados por escrito.',
+      recordedAt: '2026-12-11T17:15:00-05:00',
+    },
+    history: [
+      {
+        id: 'hist-005-1',
+        caseId: 'case-mf-005',
+        actionType: 'PATIENT_REGISTERED',
+        title: 'Registro del paciente',
+        description: 'Caso ingresado mediante formulario digital.',
+        actor: 'Portal Paciente MediFlow',
+        timestamp: '2026-12-11T16:10:00-05:00',
+      },
+      {
+        id: 'hist-005-2',
+        caseId: 'case-mf-005',
+        actionType: 'NURSING_REVIEW_STARTED',
+        title: 'Inicio de revisión de enfermería',
+        description: 'Revisión inicial abierta por enfermería.',
+        actor: 'Enf. Laura Méndez',
+        timestamp: '2026-12-11T16:20:00-05:00',
+      },
+      {
+        id: 'hist-005-3',
+        caseId: 'case-mf-005',
+        actionType: 'NURSING_ASSESSMENT_RECORDED',
+        title: 'Valoración de enfermería registrada',
+        description: 'Valoración inicial completada por Enf. Laura Méndez.',
+        actor: 'Enf. Laura Méndez',
+        timestamp: '2026-12-11T16:30:00-05:00',
+      },
+      {
+        id: 'hist-005-4',
+        caseId: 'case-mf-005',
+        actionType: 'TRIAGE_ASSIGNED',
+        title: 'Asignación manual de Triage IV',
+        description: 'Clasificación clínica Triage IV asignada manualmente por enfermería.',
+        actor: 'Enf. Laura Méndez',
+        timestamp: '2026-12-11T16:30:00-05:00',
+      },
+      {
+        id: 'hist-005-5',
+        caseId: 'case-mf-005',
+        actionType: 'MEDICAL_ATTENTION_STARTED',
+        title: 'Inicio de atención médica',
+        description: 'Dr. Andrés Felipe Lozano inició la atención médica.',
+        actor: 'Dr. Andrés Felipe Lozano',
+        timestamp: '2026-12-11T16:40:00-05:00',
+      },
+      {
+        id: 'hist-005-6',
+        caseId: 'case-mf-005',
+        actionType: 'MEDICAL_ATTENTION_COMPLETED',
+        title: 'Finalización de atención médica',
+        description:
+          'Atención finalizada con egreso y entrega de indicaciones por escrito. Caso cerrado.',
+        actor: 'Dr. Andrés Felipe Lozano',
+        timestamp: '2026-12-11T17:15:00-05:00',
+      },
+    ],
+  },
+];

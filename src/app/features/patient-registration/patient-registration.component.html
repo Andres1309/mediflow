@@ -1,0 +1,425 @@
+<div class="mf-container mf-page registration-page">
+  <div class="page-header">
+    <a routerLink="/" class="mf-back-link">
+      <app-icon name="arrow-left" [size]="16" />
+      <span>Volver al inicio</span>
+    </a>
+    <h1>Pre-registro digital de paciente</h1>
+    <p class="page-subtitle">
+      Completa tus datos y describe el motivo de tu consulta. Esta información llegará al equipo de
+      enfermería para preparar tu recepción.
+    </p>
+  </div>
+
+  <app-alert-banner
+    variant="danger"
+    title="Advertencia prioritaria de urgencias"
+    message="Este formulario no es un servicio de diagnóstico ni sustituye la atención de urgencias. Si presenta síntomas graves o siente que su vida está en peligro, busque atención presencial inmediata. No espere a completar este formulario."
+  />
+
+  <!-- Indicador de progreso entre secciones -->
+  <nav class="stepper" aria-label="Progreso del formulario de pre-registro">
+    <button
+      type="button"
+      class="step-pill"
+      [class.is-active]="currentStep() === 1"
+      [class.is-completed]="currentStep() === 2 && personalGroup.valid"
+      (click)="goToStep(1)"
+    >
+      <span class="step-index">1</span>
+      <span class="step-meta">
+        <strong>Sección A</strong>
+        <small>Información personal</small>
+      </span>
+    </button>
+
+    <div class="step-connector" aria-hidden="true"></div>
+
+    <button
+      type="button"
+      class="step-pill"
+      [class.is-active]="currentStep() === 2"
+      (click)="goToStep(2)"
+    >
+      <span class="step-index">2</span>
+      <span class="step-meta">
+        <strong>Sección B</strong>
+        <small>Información de atención</small>
+      </span>
+    </button>
+  </nav>
+
+  <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()" novalidate>
+    <!-- SECCIÓN A: INFORMACIÓN PERSONAL -->
+    @if (currentStep() === 1) {
+      <section class="mf-card" formGroupName="personalInfo" aria-labelledby="sec-a-title">
+        <div class="mf-card-header">
+          <h2 id="sec-a-title" class="mf-card-title">
+            <app-icon name="user" [size]="20" />
+            <span>Sección A: Información personal</span>
+          </h2>
+          <span class="mf-pill mf-pill-navy">Paso 1 de 2</span>
+        </div>
+
+        <div class="mf-form-grid mf-form-grid-2">
+          <div class="mf-field">
+            <label for="documentType" class="mf-label">
+              Tipo de documento <span class="mf-required">*</span>
+            </label>
+            <select
+              id="documentType"
+              class="mf-select"
+              formControlName="documentType"
+              [class.is-invalid]="hasError(personalGroup.controls.documentType)"
+            >
+              @for (docType of documentTypes; track docType) {
+                <option [value]="docType">{{ docType }}</option>
+              }
+            </select>
+            @if (hasError(personalGroup.controls.documentType)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(personalGroup.controls.documentType, 'Tipo de documento') }}
+              </span>
+            }
+          </div>
+
+          <div class="mf-field">
+            <label for="documentNumber" class="mf-label">
+              Número de documento <span class="mf-required">*</span>
+            </label>
+            <input
+              id="documentNumber"
+              type="text"
+              class="mf-input"
+              formControlName="documentNumber"
+              placeholder="Ej. 1020304050"
+              autocomplete="off"
+              [class.is-invalid]="hasError(personalGroup.controls.documentNumber)"
+            />
+            @if (hasError(personalGroup.controls.documentNumber)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(personalGroup.controls.documentNumber, 'Número de documento') }}
+              </span>
+            }
+          </div>
+
+          <div class="mf-field">
+            <label for="firstName" class="mf-label">
+              Nombres <span class="mf-required">*</span>
+            </label>
+            <input
+              id="firstName"
+              type="text"
+              class="mf-input"
+              formControlName="firstName"
+              placeholder="Ej. Laura Camila"
+              [class.is-invalid]="hasError(personalGroup.controls.firstName)"
+            />
+            @if (hasError(personalGroup.controls.firstName)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(personalGroup.controls.firstName, 'Nombres') }}
+              </span>
+            }
+          </div>
+
+          <div class="mf-field">
+            <label for="lastName" class="mf-label">
+              Apellidos <span class="mf-required">*</span>
+            </label>
+            <input
+              id="lastName"
+              type="text"
+              class="mf-input"
+              formControlName="lastName"
+              placeholder="Ej. Martínez Gómez"
+              [class.is-invalid]="hasError(personalGroup.controls.lastName)"
+            />
+            @if (hasError(personalGroup.controls.lastName)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(personalGroup.controls.lastName, 'Apellidos') }}
+              </span>
+            }
+          </div>
+
+          <div class="mf-field">
+            <label for="birthDate" class="mf-label">
+              Fecha de nacimiento <span class="mf-required">*</span>
+            </label>
+            <input
+              id="birthDate"
+              type="date"
+              class="mf-input"
+              formControlName="birthDate"
+              [max]="maxDateToday()"
+              [class.is-invalid]="hasError(personalGroup.controls.birthDate)"
+            />
+            @if (hasError(personalGroup.controls.birthDate)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(personalGroup.controls.birthDate, 'Fecha de nacimiento') }}
+              </span>
+            }
+          </div>
+
+          <div class="mf-field">
+            <label for="sex" class="mf-label">
+              Sexo <span class="mf-optional">(opcional)</span>
+            </label>
+            <select id="sex" class="mf-select" formControlName="sex">
+              <option value="">Selecciona una opción</option>
+              @for (option of sexOptions; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="mf-field">
+            <label for="phone" class="mf-label">
+              Teléfono de contacto <span class="mf-required">*</span>
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              class="mf-input"
+              formControlName="phone"
+              placeholder="Ej. 300 123 4567"
+              [class.is-invalid]="hasError(personalGroup.controls.phone)"
+            />
+            @if (hasError(personalGroup.controls.phone)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(personalGroup.controls.phone, 'Teléfono de contacto') }}
+              </span>
+            }
+          </div>
+
+          <div class="mf-field">
+            <label for="healthEntity" class="mf-label">
+              Entidad de salud / EPS a la que está afiliado
+              <span class="mf-optional">(opcional)</span>
+            </label>
+            <select id="healthEntity" class="mf-select" formControlName="healthEntity">
+              <option value="">Selecciona tu entidad de salud</option>
+              @for (entity of healthEntities; track entity) {
+                <option [value]="entity">{{ entity }}</option>
+              }
+            </select>
+          </div>
+
+          @if (showOtherHealthEntity()) {
+            <div class="mf-field mf-field-full">
+              <label for="healthEntityOther" class="mf-label">
+                Nombre de la entidad de salud <span class="mf-optional">(opcional)</span>
+              </label>
+              <input
+                id="healthEntityOther"
+                type="text"
+                class="mf-input"
+                formControlName="healthEntityOther"
+                placeholder="Escribe el nombre de la EPS, aseguradora o entidad"
+                [class.is-invalid]="hasError(personalGroup.controls.healthEntityOther)"
+              />
+              @if (hasError(personalGroup.controls.healthEntityOther)) {
+                <span class="mf-error-text">
+                  {{
+                    getErrorMessage(
+                      personalGroup.controls.healthEntityOther,
+                      'Nombre de entidad de salud'
+                    )
+                  }}
+                </span>
+              }
+            </div>
+          }
+
+          <div class="mf-field mf-field-full">
+            <label for="email" class="mf-label">
+              Correo electrónico <span class="mf-optional">(opcional)</span>
+            </label>
+            <input
+              id="email"
+              type="email"
+              class="mf-input"
+              formControlName="email"
+              placeholder="Ej. paciente@ejemplo.com"
+              [class.is-invalid]="hasError(personalGroup.controls.email)"
+            />
+            @if (hasError(personalGroup.controls.email)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(personalGroup.controls.email, 'Correo electrónico') }}
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions form-actions-end">
+          <button type="button" class="mf-btn mf-btn-primary" (click)="nextStep()">
+            <span>Continuar a información de atención</span>
+            <app-icon name="arrow-right" [size]="18" />
+          </button>
+        </div>
+      </section>
+    }
+
+    <!-- SECCIÓN B: INFORMACIÓN DE ATENCIÓN -->
+    @if (currentStep() === 2) {
+      <section class="mf-card" formGroupName="careInfo" aria-labelledby="sec-b-title">
+        <div class="mf-card-header">
+          <h2 id="sec-b-title" class="mf-card-title">
+            <app-icon name="clipboard" [size]="20" />
+            <span>Sección B: Información de atención</span>
+          </h2>
+          <span class="mf-pill mf-pill-teal">Paso 2 de 2</span>
+        </div>
+
+        <div class="mf-form-grid">
+          <div class="mf-field">
+            <label for="chiefComplaint" class="mf-label">
+              Motivo principal de consulta <span class="mf-required">*</span>
+            </label>
+            <input
+              id="chiefComplaint"
+              type="text"
+              class="mf-input"
+              formControlName="chiefComplaint"
+              placeholder="Ej. Dolor abdominal agudo, fiebre persistente, caída..."
+              [class.is-invalid]="hasError(careGroup.controls.chiefComplaint)"
+            />
+            @if (hasError(careGroup.controls.chiefComplaint)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(careGroup.controls.chiefComplaint, 'Motivo principal de consulta') }}
+              </span>
+            }
+          </div>
+
+          <div class="mf-field">
+            <label for="symptomsDescription" class="mf-label">
+              Descripción de síntomas <span class="mf-required">*</span>
+            </label>
+            <textarea
+              id="symptomsDescription"
+              class="mf-textarea"
+              rows="4"
+              formControlName="symptomsDescription"
+              placeholder="Describe qué sientes, intensidad aproximada y si hay otros síntomas asociados."
+              [class.is-invalid]="hasError(careGroup.controls.symptomsDescription)"
+            ></textarea>
+            <span class="mf-hint">Mínimo 10 caracteres. Evita abreviaturas ambiguas si es posible.</span>
+            @if (hasError(careGroup.controls.symptomsDescription)) {
+              <span class="mf-error-text">
+                {{ getErrorMessage(careGroup.controls.symptomsDescription, 'Descripción de síntomas') }}
+              </span>
+            }
+          </div>
+
+          <div class="mf-form-grid mf-form-grid-2">
+            <div class="mf-field">
+              <label for="symptomOnsetAt" class="mf-label">
+                Fecha y hora aproximada de inicio de los síntomas <span class="mf-required">*</span>
+              </label>
+              <input
+                id="symptomOnsetAt"
+                type="datetime-local"
+                class="mf-input"
+                formControlName="symptomOnsetAt"
+                [class.is-invalid]="hasError(careGroup.controls.symptomOnsetAt)"
+              />
+              @if (hasError(careGroup.controls.symptomOnsetAt)) {
+                <span class="mf-error-text">
+                  {{
+                    getErrorMessage(
+                      careGroup.controls.symptomOnsetAt,
+                      'Inicio aproximado de los síntomas'
+                    )
+                  }}
+                </span>
+              }
+            </div>
+
+            <div class="mf-field">
+              <span class="mf-label">
+                ¿Ha recibido atención por este motivo anteriormente?
+                <span class="mf-required">*</span>
+              </span>
+              <div
+                class="radio-group"
+                [class.is-invalid]="hasError(careGroup.controls.previouslyTreatedForReason)"
+              >
+                <label class="radio-option">
+                  <input
+                    type="radio"
+                    formControlName="previouslyTreatedForReason"
+                    [value]="true"
+                  />
+                  <span>Sí</span>
+                </label>
+                <label class="radio-option">
+                  <input
+                    type="radio"
+                    formControlName="previouslyTreatedForReason"
+                    [value]="false"
+                  />
+                  <span>No</span>
+                </label>
+              </div>
+              @if (hasError(careGroup.controls.previouslyTreatedForReason)) {
+                <span class="mf-error-text">Selecciona una opción (Sí o No).</span>
+              }
+            </div>
+          </div>
+
+          <div class="mf-field">
+            <label for="medicalHistory" class="mf-label">
+              ¿Tiene antecedentes médicos relevantes? <span class="mf-optional">(opcional)</span>
+            </label>
+            <textarea
+              id="medicalHistory"
+              class="mf-textarea"
+              rows="2"
+              formControlName="medicalHistory"
+              placeholder="Ej. Hipertensión, diabetes, asma, cirugías recientes..."
+            ></textarea>
+          </div>
+
+          <div class="mf-form-grid mf-form-grid-2">
+            <div class="mf-field">
+              <label for="currentMedications" class="mf-label">
+                ¿Toma medicamentos actualmente? <span class="mf-optional">(opcional)</span>
+              </label>
+              <textarea
+                id="currentMedications"
+                class="mf-textarea"
+                rows="2"
+                formControlName="currentMedications"
+                placeholder="Ej. Losartán 50 mg, insulina, analgésicos..."
+              ></textarea>
+            </div>
+
+            <div class="mf-field">
+              <label for="knownAllergies" class="mf-label">
+                ¿Tiene alergias conocidas? <span class="mf-optional">(opcional)</span>
+              </label>
+              <textarea
+                id="knownAllergies"
+                class="mf-textarea"
+                rows="2"
+                formControlName="knownAllergies"
+                placeholder="Ej. Penicilina, AINES, látex, alimentos..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="mf-btn mf-btn-outline" (click)="previousStep()">
+            <app-icon name="arrow-left" [size]="18" />
+            <span>Volver a datos personales</span>
+          </button>
+
+          <button type="submit" class="mf-btn mf-btn-primary mf-btn-lg">
+            <app-icon name="check-circle" [size]="18" />
+            <span>Enviar pre-registro</span>
+          </button>
+        </div>
+      </section>
+    }
+  </form>
+</div>

@@ -1,0 +1,250 @@
+<div class="mf-container mf-page dashboard-page">
+  <header class="dashboard-header">
+    <div>
+      <span class="mf-pill mf-pill-navy">Recepción hospitalaria · Enfermería y Triage</span>
+      <h1>Panel de enfermería</h1>
+      <p>
+        Gestiona los casos recibidos, inicia la revisión de enfermería, asigna manualmente el nivel
+        de triage y da seguimiento al paso a atención médica.
+      </p>
+    </div>
+
+    <a routerLink="/registro" class="mf-btn mf-btn-primary">
+      <app-icon name="clipboard" [size]="18" />
+      <span>Nuevo pre-registro</span>
+    </a>
+  </header>
+
+  <app-alert-banner
+    variant="info"
+    title="Separación entre estado operativo y triage clínico"
+    message="Los estados operativos describen la etapa del proceso (desde Recibido hasta Finalizado). El nivel de triage (I a V) es una clasificación clínica independiente que solo puede ser asignada manualmente por enfermería tras revisar el caso."
+  />
+
+  <!-- Indicadores superiores -->
+  <section class="stats-grid" aria-label="Indicadores operativos de casos">
+    <button
+      type="button"
+      class="mf-card stat-card"
+      [class.is-selected]="selectedStatus() === 'Todos'"
+      (click)="selectStatusFromCard('Todos')"
+    >
+      <div class="stat-top">
+        <span class="stat-label">Total de casos recibidos</span>
+        <span class="stat-icon stat-icon-navy">
+          <app-icon name="clipboard" [size]="18" />
+        </span>
+      </div>
+      <strong class="stat-value">{{ stats().totalReceived }}</strong>
+      <span class="stat-sub">Todos los casos activos e históricos</span>
+    </button>
+
+    <button
+      type="button"
+      class="mf-card stat-card"
+      [class.is-selected]="selectedStatus() === 'PENDING_NURSING_REVIEW'"
+      (click)="selectStatusFromCard('PENDING_NURSING_REVIEW')"
+    >
+      <div class="stat-top">
+        <span class="stat-label">Pendientes de revisión de enfermería</span>
+        <span class="stat-icon stat-icon-amber">
+          <app-icon name="clock" [size]="18" />
+        </span>
+      </div>
+      <strong class="stat-value">{{ stats().pendingNursingReview }}</strong>
+      <span class="stat-sub">Requieren revisión inicial y triage</span>
+    </button>
+
+    <button
+      type="button"
+      class="mf-card stat-card"
+      [class.is-selected]="selectedStatus() === 'NURSING_REVIEW_IN_PROGRESS'"
+      (click)="selectStatusFromCard('NURSING_REVIEW_IN_PROGRESS')"
+    >
+      <div class="stat-top">
+        <span class="stat-label">En revisión de enfermería</span>
+        <span class="stat-icon stat-icon-teal">
+          <app-icon name="stethoscope" [size]="18" />
+        </span>
+      </div>
+      <strong class="stat-value">{{ stats().nursingReviewInProgress }}</strong>
+      <span class="stat-sub">Valoración inicial en curso</span>
+    </button>
+
+    <button
+      type="button"
+      class="mf-card stat-card"
+      [class.is-selected]="selectedStatus() === 'PENDING_MEDICAL_ATTENTION'"
+      (click)="selectStatusFromCard('PENDING_MEDICAL_ATTENTION')"
+    >
+      <div class="stat-top">
+        <span class="stat-label">Pendientes de atención médica</span>
+        <span class="stat-icon stat-icon-indigo">
+          <app-icon name="activity" [size]="18" />
+        </span>
+      </div>
+      <strong class="stat-value">{{ stats().pendingMedicalAttention }}</strong>
+      <span class="stat-sub">{{ stats().medicalAttentionInProgress }} en atención médica</span>
+    </button>
+
+    <button
+      type="button"
+      class="mf-card stat-card"
+      [class.is-selected]="selectedStatus() === 'COMPLETED'"
+      (click)="selectStatusFromCard('COMPLETED')"
+    >
+      <div class="stat-top">
+        <span class="stat-label">Casos finalizados</span>
+        <span class="stat-icon stat-icon-green">
+          <app-icon name="check-circle" [size]="18" />
+        </span>
+      </div>
+      <strong class="stat-value">{{ stats().completed }}</strong>
+      <span class="stat-sub">Atención médica cerrada</span>
+    </button>
+  </section>
+
+  <!-- Filtros y Tabla de casos -->
+  <section class="mf-card cases-panel" aria-labelledby="cases-table-heading">
+    <div class="toolbar">
+      <div>
+        <h2 id="cases-table-heading" class="mf-card-title">
+          <app-icon name="activity" [size]="19" />
+          <span>Listado de casos ({{ filteredCases().length }})</span>
+        </h2>
+      </div>
+
+      <div class="filters-row">
+        <div class="search-box">
+          <app-icon name="search" [size]="17" />
+          <label for="caseSearch" class="mf-sr-only">Buscar por número de caso o paciente</label>
+          <input
+            id="caseSearch"
+            type="search"
+            class="mf-input search-input"
+            placeholder="Buscar por # de caso, nombre o documento..."
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </div>
+
+        <div class="filter-box">
+          <app-icon name="filter" [size]="16" />
+          <label for="statusFilter" class="mf-sr-only">Filtrar por estado operativo</label>
+          <select
+            id="statusFilter"
+            class="mf-select filter-select"
+            [value]="selectedStatus()"
+            (change)="updateStatusFilter($event)"
+          >
+            <option value="Todos">Todos los estados</option>
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    @if (filteredCases().length > 0) {
+      <div class="table-wrapper">
+        <table class="cases-table">
+          <thead>
+            <tr>
+              <th>Identificador</th>
+              <th>Paciente</th>
+              <th>Documento</th>
+              <th>Motivo de consulta</th>
+              <th>Fecha de registro</th>
+              <th>Estado operativo</th>
+              <th>Nivel de triage</th>
+              <th class="col-action">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filteredCases(); track item.id) {
+              <tr
+                [class.needs-review-row]="needsNursingReview(item)"
+                [class.has-priority-signal]="hasImmediateReviewAlert(item)"
+              >
+                <td data-label="Identificador">
+                  <div class="case-id-cell">
+                    <strong>{{ item.caseNumber }}</strong>
+                    @if (needsNursingReview(item)) {
+                      <span class="review-chip">Por revisar</span>
+                    }
+                    @if (hasImmediateReviewAlert(item)) {
+                      <span class="alert-chip" title="Requiere evaluación presencial prioritaria">
+                        <app-icon name="alert" [size]="13" />
+                        <span>Alerta prioritaria</span>
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td data-label="Paciente">
+                  <div class="patient-cell">
+                    <strong>{{ item.patient.firstName }} {{ item.patient.lastName }}</strong>
+                    <span>{{ getPatientAge(item.patient.birthDate) }} años</span>
+                  </div>
+                </td>
+                <td data-label="Documento">
+                  <div class="patient-cell">
+                    <strong>{{ item.patient.documentNumber }}</strong>
+                    <span>{{ item.patient.documentType }}</span>
+                  </div>
+                </td>
+                <td data-label="Motivo de consulta">
+                  <span>{{ item.chiefComplaint }}</span>
+                </td>
+                <td data-label="Fecha de registro">
+                  <span class="date-cell">
+                    {{ item.registeredAt | date: 'dd/MM/yyyy HH:mm' }}
+                  </span>
+                </td>
+                <td data-label="Estado operativo">
+                  <app-status-badge [status]="item.operationalStatus" />
+                </td>
+                <td data-label="Nivel de triage">
+                  @if (item.professionalAssessment; as assessment) {
+                    <span class="triage-badge">Triage {{ assessment.triageClassification }}</span>
+                  } @else {
+                    <span class="triage-unassigned">Sin asignar</span>
+                  }
+                </td>
+                <td data-label="Acciones" class="col-action">
+                  <div class="action-group">
+                    @if (needsNursingReview(item)) {
+                      <button
+                        type="button"
+                        class="mf-btn mf-btn-primary mf-btn-sm"
+                        (click)="startReviewAndOpen(item)"
+                      >
+                        <span>Iniciar revisión</span>
+                      </button>
+                    }
+                    <a [routerLink]="['/caso', item.id]" class="mf-btn mf-btn-navy mf-btn-sm">
+                      <span>Detalle</span>
+                      <app-icon name="arrow-right" [size]="15" />
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="mf-empty-state">
+        <app-icon name="search" [size]="34" />
+        <h3>No se encontraron casos con los criterios actuales</h3>
+        <p>
+          Intenta limpiando el campo de búsqueda o seleccionando "Todos los estados" para visualizar
+          los casos registrados.
+        </p>
+        <button type="button" class="mf-btn mf-btn-outline" (click)="resetFilters()">
+          Restablecer filtros
+        </button>
+      </div>
+    }
+  </section>
+</div>

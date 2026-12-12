@@ -1,0 +1,69 @@
+<header class="mf-navbar">
+  <div class="mf-container nav-inner">
+    <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="MediFlow Inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <app-icon name="brand" [size]="22" [strokeWidth]="2.2" />
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">MediFlow</span>
+        <span class="brand-sub">Urgencias Digital</span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-label="Abrir menú de navegación"
+    >
+      <app-icon [name]="mobileMenuOpen() ? 'close' : 'menu'" [size]="22" />
+    </button>
+
+    <nav class="nav-links" [class.is-open]="mobileMenuOpen()" aria-label="Navegación principal">
+      <a
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+        (click)="closeMenu()"
+      >
+        Inicio
+      </a>
+      <a
+        routerLink="/registro"
+        routerLinkActive="is-active"
+        class="nav-link"
+        (click)="closeMenu()"
+      >
+        Pre-registro
+      </a>
+
+      @if (isAuthenticated()) {
+        <a
+          routerLink="/enfermeria"
+          routerLinkActive="is-active"
+          class="nav-link nav-link-staff"
+          (click)="closeMenu()"
+        >
+          <app-icon name="stethoscope" [size]="16" />
+          <span>Panel de enfermería</span>
+        </a>
+        <button type="button" class="nav-link nav-logout-btn" (click)="logout()">
+          <app-icon name="logout" [size]="16" />
+          <span>Cerrar sesión</span>
+        </button>
+      } @else {
+        <a
+          routerLink="/login"
+          routerLinkActive="is-active"
+          class="nav-link nav-link-staff"
+          (click)="closeMenu()"
+        >
+          <app-icon name="lock" [size]="16" />
+          <span>Acceso de enfermería</span>
+        </a>
+      }
+    </nav>
+  </div>
+</header>

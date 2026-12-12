@@ -1,0 +1,91 @@
+<section class="hero-band">
+  <div class="mf-container hero-grid">
+    <div class="hero-content">
+      <div class="hero-identity">
+        <span class="hero-logo-badge" aria-hidden="true">
+          <app-icon name="brand" [size]="20" />
+        </span>
+        <span class="mf-pill mf-pill-teal">MediFlow · Recepción Digital Hospitalaria</span>
+      </div>
+
+      <h1 class="hero-title">Tu llegada a urgencias comienza aquí</h1>
+
+      <p class="hero-description">
+        Realiza tu pre-registro digital antes o al llegar al servicio de urgencias. Organizamos tus
+        datos básicos y síntomas para agilizar la recepción administrativa y apoyar la revisión inicial
+        del personal sanitario.
+      </p>
+
+      <div class="hero-actions">
+        <a routerLink="/registro" class="mf-btn mf-btn-primary mf-btn-lg">
+          <span>Iniciar pre-registro</span>
+          <app-icon name="arrow-right" [size]="18" />
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-panel" aria-label="Resumen del flujo de recepción MediFlow">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <app-icon name="activity" [size]="18" />
+          <span>Flujo de recepción digital</span>
+        </div>
+        <span class="panel-badge">Atención en urgencias</span>
+      </div>
+
+      <ul class="panel-list">
+        <li>
+          <app-icon name="check-circle" [size]="17" />
+          <div>
+            <strong>Número de caso inmediato</strong>
+            <span>Identificador único para seguimiento en admisión.</span>
+          </div>
+        </li>
+        <li>
+          <app-icon name="sparkles" [size]="17" />
+          <div>
+            <strong>Resumen estructurado de apoyo</strong>
+            <span>Organiza tus síntomas sin emitir diagnósticos automáticos.</span>
+          </div>
+        </li>
+        <li>
+          <app-icon name="shield" [size]="17" />
+          <div>
+            <strong>Criterio 100% clínico</strong>
+            <span>La clasificación de triage siempre la realiza un profesional de salud.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="mf-container home-body">
+  <app-alert-banner
+    variant="danger"
+    title="Aviso importante sobre atención de urgencias"
+    message="El pre-registro digital no sustituye la atención médica presencial y nunca debe retrasar la búsqueda de atención urgente. Si presentas síntomas graves o sientes que tu vida está en peligro, acude o solicita atención médica inmediata sin esperar a completar este proceso."
+  />
+
+  <div class="steps-section">
+    <div class="section-heading">
+      <span class="mf-pill mf-pill-navy">Proceso en 3 pasos</span>
+      <h2>¿Cómo funciona el pre-registro en MediFlow?</h2>
+    </div>
+
+    <div class="steps-grid">
+      @for (item of steps; track item.stepNumber) {
+        <article class="mf-card step-card">
+          <div class="step-top">
+            <span class="step-number">0{{ item.stepNumber }}</span>
+            <span class="step-icon">
+              <app-icon [name]="item.icon" [size]="20" />
+            </span>
+          </div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,493 @@
+<div class="mf-container mf-page detail-page">
+  <div class="top-nav-row">
+    <a routerLink="/enfermeria" class="mf-back-link">
+      <app-icon name="arrow-left" [size]="16" />
+      <span>Volver al panel de enfermería</span>
+    </a>
+  </div>
+
+  @if (currentCase(); as item) {
+    <header class="mf-card case-header">
+      <div class="case-header-main">
+        <div class="case-badges">
+          <span class="case-code">{{ item.caseNumber }}</span>
+          <app-status-badge [status]="item.operationalStatus" />
+          @if (item.professionalAssessment; as assessment) {
+            <span class="triage-header-pill">Triage {{ assessment.triageClassification }}</span>
+          }
+        </div>
+        <h1>
+          {{ item.patient.firstName }} {{ item.patient.lastName }}
+          <span class="patient-age">({{ patientAge() }} años)</span>
+        </h1>
+        <p class="case-timestamp">
+          Pre-registro recibido el {{ item.registeredAt | date: "dd/MM/yyyy 'a las' HH:mm" }}
+        </p>
+      </div>
+
+      <div class="case-stage-summary" aria-label="Resumen de etapa actual">
+        <span class="stage-caption">Etapa operativa actual</span>
+        <strong>{{ getStatusLabel(item.operationalStatus) }}</strong>
+      </div>
+    </header>
+
+    @if (feedbackMessage(); as feedback) {
+      <app-alert-banner variant="success" title="Actualización registrada" [message]="feedback" />
+    }
+
+    <div class="detail-layout">
+      <!-- Columna izquierda: A. Información del paciente y B. Análisis informativo de IA -->
+      <div class="detail-main">
+        <!-- A. INFORMACIÓN DEL PACIENTE -->
+        <section class="mf-card" aria-labelledby="patient-data-heading">
+          <div class="mf-card-header">
+            <h2 id="patient-data-heading" class="mf-card-title">
+              <app-icon name="user" [size]="19" />
+              <span>A. Información del paciente</span>
+            </h2>
+          </div>
+
+          <dl class="info-grid">
+            <div>
+              <dt>Nombre completo</dt>
+              <dd>{{ item.patient.firstName }} {{ item.patient.lastName }}</dd>
+            </div>
+            <div>
+              <dt>Documento de identidad</dt>
+              <dd>{{ item.patient.documentType }} · {{ item.patient.documentNumber }}</dd>
+            </div>
+            <div>
+              <dt>Fecha de nacimiento / Edad</dt>
+              <dd>{{ item.patient.birthDate | date: 'dd/MM/yyyy' }} ({{ patientAge() }} años)</dd>
+            </div>
+            <div>
+              <dt>Sexo</dt>
+              <dd>{{ item.patient.sex || 'No especificado' }}</dd>
+            </div>
+            <div>
+              <dt>Teléfono de contacto</dt>
+              <dd>{{ item.patient.phone }}</dd>
+            </div>
+            <div>
+              <dt>Entidad de salud / EPS</dt>
+              <dd class="eps-highlight">
+                <app-icon name="building" [size]="15" />
+                <span>{{ healthAffiliationLabel() }}</span>
+              </dd>
+            </div>
+            @if (item.patient.email) {
+              <div class="info-full">
+                <dt>Correo electrónico</dt>
+                <dd>{{ item.patient.email }}</dd>
+              </div>
+            }
+          </dl>
+
+          <hr class="section-divider" />
+
+          <div class="clinical-text-blocks">
+            <div class="text-block">
+              <h3>Motivo de consulta</h3>
+              <p class="complaint-lead">{{ item.chiefComplaint }}</p>
+            </div>
+
+            <div class="text-block">
+              <h3>Síntomas reportados</h3>
+              <p>{{ item.symptomsDescription }}</p>
+            </div>
+
+            <div class="meta-pair">
+              <div>
+                <span class="meta-label">Tiempo de evolución</span>
+                <strong>{{ symptomEvolutionLabel() }}</strong>
+                <small class="meta-sub">
+                  Inicio: {{ item.symptomOnsetAt | date: 'dd/MM/yyyy HH:mm' }}
+                </small>
+              </div>
+              <div>
+                <span class="meta-label">Atención previa por este motivo</span>
+                <strong>{{ item.previouslyTreatedForReason ? 'Sí reportada' : 'No reportada' }}</strong>
+              </div>
+            </div>
+
+            <dl class="background-list">
+              <div>
+                <dt>Antecedentes médicos</dt>
+                <dd>{{ item.medicalHistory || 'No reportados por el paciente' }}</dd>
+              </div>
+              <div>
+                <dt>Medicamentos actuales</dt>
+                <dd>{{ item.currentMedications || 'No reportados por el paciente' }}</dd>
+              </div>
+              <div>
+                <dt>Alergias conocidas</dt>
+                <dd [class.allergy-alert]="!!item.knownAllergies">
+                  {{ item.knownAllergies || 'No reportadas por el paciente' }}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <!-- B. ANÁLISIS INFORMATIVO DE IA -->
+        <app-ai-summary-card [summary]="item.aiSummary" />
+        <app-alert-signals-card [signals]="item.alertSignals" />
+      </div>
+
+      <!-- Columna derecha: C. Revisión de enfermería, D. Atención médica e Historial -->
+      <aside class="detail-sidebar">
+        <!-- C. REVISIÓN DE ENFERMERÍA -->
+        <section class="mf-card stage-card stage-nursing" aria-labelledby="nursing-heading">
+          <div class="mf-card-header">
+            <h2 id="nursing-heading" class="mf-card-title">
+              <app-icon name="stethoscope" [size]="19" />
+              <span>C. Revisión de enfermería y triage</span>
+            </h2>
+            <span class="mf-pill mf-pill-teal">Etapa 1 · Enfermería</span>
+          </div>
+
+          @if (isPendingNursingStart()) {
+            <div class="stage-callout">
+              <p>
+                Este caso se encuentra en espera de revisión de enfermería. Revisa la información del
+                paciente y las señales de alerta antes de iniciar la valoración.
+              </p>
+              <button type="button" class="mf-btn mf-btn-primary" (click)="startNursingReview()">
+                <app-icon name="stethoscope" [size]="18" />
+                <span>Iniciar revisión de enfermería</span>
+              </button>
+            </div>
+          }
+
+          @if (item.professionalAssessment && !correctionMode()) {
+            <div class="recorded-assessment">
+              <div class="recorded-top">
+                <span class="triage-pill">Triage {{ item.professionalAssessment.triageClassification }}</span>
+                <span class="recorded-time">
+                  {{ item.professionalAssessment.assessedAt | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+              </div>
+              <p class="recorded-prof">
+                <strong>Profesional responsable:</strong>
+                {{ item.professionalAssessment.responsibleProfessional }}
+              </p>
+              <p class="recorded-obs">{{ item.professionalAssessment.observations }}</p>
+
+              <button
+                type="button"
+                class="mf-btn mf-btn-outline mf-btn-sm correction-btn"
+                (click)="enableCorrectionMode()"
+              >
+                <span>Corregir / actualizar valoración</span>
+              </button>
+            </div>
+          }
+
+          @if (canShowNursingForm()) {
+            <form [formGroup]="nursingForm" (ngSubmit)="onSubmitNursingAssessment()" novalidate>
+              <p class="form-note">
+                La clasificación debe realizarse de acuerdo con el protocolo institucional vigente y
+                por personal autorizado. No existe selección automática de triage.
+              </p>
+
+              <div class="mf-form-grid">
+                <div class="mf-field">
+                  <label for="responsibleProfessional" class="mf-label">
+                    Profesional responsable <span class="mf-required">*</span>
+                  </label>
+                  <input
+                    id="responsibleProfessional"
+                    type="text"
+                    class="mf-input"
+                    formControlName="responsibleProfessional"
+                    placeholder="Ej. Enf. Laura Méndez"
+                    [class.is-invalid]="hasNursingError('responsibleProfessional')"
+                  />
+                  @if (hasNursingError('responsibleProfessional')) {
+                    <span class="mf-error-text">Ingresa el nombre del profesional responsable.</span>
+                  }
+                </div>
+
+                <div class="mf-field">
+                  <label for="assessedAt" class="mf-label">
+                    Fecha y hora de valoración <span class="mf-required">*</span>
+                  </label>
+                  <input
+                    id="assessedAt"
+                    type="datetime-local"
+                    class="mf-input"
+                    formControlName="assessedAt"
+                    [class.is-invalid]="hasNursingError('assessedAt')"
+                  />
+                  @if (hasNursingError('assessedAt')) {
+                    <span class="mf-error-text">Indica la fecha y hora de valoración.</span>
+                  }
+                </div>
+
+                <div class="mf-field">
+                  <span class="mf-label">
+                    Nivel de triage asignado manualmente <span class="mf-required">*</span>
+                  </span>
+                  <div
+                    class="triage-selector"
+                    [class.is-invalid]="hasNursingError('triageClassification')"
+                  >
+                    @for (option of triageOptions; track option.level) {
+                      <label class="triage-option" [title]="option.description">
+                        <input
+                          type="radio"
+                          formControlName="triageClassification"
+                          [value]="option.level"
+                        />
+                        <span class="triage-option-title">{{ option.label }}</span>
+                        <small>{{ option.description }}</small>
+                      </label>
+                    }
+                  </div>
+                  @if (hasNursingError('triageClassification')) {
+                    <span class="mf-error-text">
+                      Debes seleccionar manualmente un nivel de triage (I a V).
+                    </span>
+                  }
+                </div>
+
+                <div class="mf-field">
+                  <label for="nursingObservations" class="mf-label">
+                    Observaciones de enfermería <span class="mf-required">*</span>
+                  </label>
+                  <textarea
+                    id="nursingObservations"
+                    class="mf-textarea"
+                    rows="3"
+                    formControlName="observations"
+                    placeholder="Signos vitales, hallazgos de revisión presencial y observaciones..."
+                    [class.is-invalid]="hasNursingError('observations')"
+                  ></textarea>
+                  @if (hasNursingError('observations')) {
+                    <span class="mf-error-text">
+                      Ingresa las observaciones de enfermería (mínimo 10 caracteres).
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <div class="form-btn-row">
+                @if (correctionMode()) {
+                  <button
+                    type="button"
+                    class="mf-btn mf-btn-outline"
+                    (click)="cancelCorrectionMode()"
+                  >
+                    Cancelar
+                  </button>
+                }
+                <button type="submit" class="mf-btn mf-btn-primary submit-full-btn">
+                  <app-icon name="check-circle" [size]="18" />
+                  <span>
+                    {{
+                      correctionMode()
+                        ? 'Guardar actualización de valoración'
+                        : 'Guardar valoración de enfermería'
+                    }}
+                  </span>
+                </button>
+              </div>
+            </form>
+          }
+        </section>
+
+        <!-- D. ATENCIÓN MÉDICA -->
+        <section class="mf-card stage-card stage-medical" aria-labelledby="medical-heading">
+          <div class="mf-card-header">
+            <h2 id="medical-heading" class="mf-card-title">
+              <app-icon name="activity" [size]="19" />
+              <span>D. Atención médica</span>
+            </h2>
+            <span class="mf-pill mf-pill-navy">Etapa 2 · Posterior a enfermería</span>
+          </div>
+
+          <dl class="medical-summary-grid">
+            <div>
+              <dt>Triage asignado por enfermería</dt>
+              <dd>
+                @if (item.professionalAssessment; as assessment) {
+                  <strong>Triage {{ assessment.triageClassification }}</strong>
+                } @else {
+                  <span class="muted-text">Sin asignar (pendiente de enfermería)</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Estado de atención médica</dt>
+              <dd>
+                @if (item.professionalAssessment) {
+                  <strong>{{ getStatusLabel(item.operationalStatus) }}</strong>
+                } @else {
+                  <span class="muted-text">En espera de valoración de enfermería</span>
+                }
+              </dd>
+            </div>
+          </dl>
+
+          @if (item.medicalAttention; as med) {
+            <div class="medical-record-box">
+              <p><strong>Profesional médico:</strong> {{ med.attendingPhysician }}</p>
+              <p>
+                <strong>Inicio de atención:</strong>
+                {{ med.startedAt | date: 'dd/MM/yyyy HH:mm' }}
+              </p>
+              @if (med.completedAt) {
+                <p>
+                  <strong>Finalización:</strong>
+                  {{ med.completedAt | date: 'dd/MM/yyyy HH:mm' }}
+                </p>
+              }
+              @if (med.medicalObservations) {
+                <p><strong>Observaciones médicas:</strong> {{ med.medicalObservations }}</p>
+              }
+              @if (med.outcomeOrClosure) {
+                <p><strong>Resultado o cierre:</strong> {{ med.outcomeOrClosure }}</p>
+              }
+            </div>
+          }
+
+          @if (item.operationalStatus === 'PENDING_MEDICAL_ATTENTION') {
+            <form
+              [formGroup]="startMedicalForm"
+              (ngSubmit)="onStartMedicalAttention()"
+              novalidate
+            >
+              <div class="mf-form-grid">
+                <div class="mf-field">
+                  <label for="attendingPhysician" class="mf-label">
+                    Profesional médico responsable <span class="mf-required">*</span>
+                  </label>
+                  <input
+                    id="attendingPhysician"
+                    type="text"
+                    class="mf-input"
+                    formControlName="attendingPhysician"
+                    placeholder="Ej. Dr. Alejandro Ríos"
+                    [class.is-invalid]="hasStartMedicalError('attendingPhysician')"
+                  />
+                  @if (hasStartMedicalError('attendingPhysician')) {
+                    <span class="mf-error-text">Ingresa el nombre del médico responsable.</span>
+                  }
+                </div>
+
+                <div class="mf-field">
+                  <label for="medicalStartedAt" class="mf-label">
+                    Fecha y hora de inicio <span class="mf-required">*</span>
+                  </label>
+                  <input
+                    id="medicalStartedAt"
+                    type="datetime-local"
+                    class="mf-input"
+                    formControlName="startedAt"
+                    [class.is-invalid]="hasStartMedicalError('startedAt')"
+                  />
+                </div>
+
+                <div class="mf-field">
+                  <label for="startMedicalObs" class="mf-label">
+                    Observaciones iniciales <span class="mf-optional">(opcional)</span>
+                  </label>
+                  <textarea
+                    id="startMedicalObs"
+                    class="mf-textarea"
+                    rows="2"
+                    formControlName="medicalObservations"
+                    placeholder="Registro inicial ingresado por el profesional médico..."
+                  ></textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="mf-btn mf-btn-navy submit-full-btn">
+                <app-icon name="activity" [size]="18" />
+                <span>Iniciar atención médica</span>
+              </button>
+            </form>
+          }
+
+          @if (item.operationalStatus === 'MEDICAL_ATTENTION_IN_PROGRESS') {
+            <form
+              [formGroup]="completeMedicalForm"
+              (ngSubmit)="onCompleteMedicalAttention()"
+              novalidate
+            >
+              <div class="mf-form-grid">
+                <div class="mf-field">
+                  <label for="medicalCompletedAt" class="mf-label">
+                    Fecha y hora de finalización <span class="mf-required">*</span>
+                  </label>
+                  <input
+                    id="medicalCompletedAt"
+                    type="datetime-local"
+                    class="mf-input"
+                    formControlName="completedAt"
+                    [class.is-invalid]="hasCompleteMedicalError('completedAt')"
+                  />
+                </div>
+
+                <div class="mf-field">
+                  <label for="finalMedicalObs" class="mf-label">
+                    Observaciones médicas <span class="mf-required">*</span>
+                  </label>
+                  <textarea
+                    id="finalMedicalObs"
+                    class="mf-textarea"
+                    rows="3"
+                    formControlName="medicalObservations"
+                    placeholder="Observaciones documentadas por el profesional médico..."
+                    [class.is-invalid]="hasCompleteMedicalError('medicalObservations')"
+                  ></textarea>
+                  @if (hasCompleteMedicalError('medicalObservations')) {
+                    <span class="mf-error-text">
+                      Ingresa las observaciones médicas (mínimo 10 caracteres).
+                    </span>
+                  }
+                </div>
+
+                <div class="mf-field">
+                  <label for="outcomeOrClosure" class="mf-label">
+                    Resultado o cierre de la atención <span class="mf-required">*</span>
+                  </label>
+                  <textarea
+                    id="outcomeOrClosure"
+                    class="mf-textarea"
+                    rows="2"
+                    formControlName="outcomeOrClosure"
+                    placeholder="Ej. Egreso con indicaciones entregadas, traslado interno..."
+                    [class.is-invalid]="hasCompleteMedicalError('outcomeOrClosure')"
+                  ></textarea>
+                  @if (hasCompleteMedicalError('outcomeOrClosure')) {
+                    <span class="mf-error-text">
+                      Registra el resultado o cierre de la atención.
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <button type="submit" class="mf-btn mf-btn-primary submit-full-btn">
+                <app-icon name="check-circle" [size]="18" />
+                <span>Finalizar atención médica</span>
+              </button>
+            </form>
+          }
+        </section>
+
+        <!-- HISTORIAL DEL CASO -->
+        <app-case-timeline [history]="item.history" />
+      </aside>
+    </div>
+  } @else {
+    <article class="mf-card mf-empty-state">
+      <app-icon name="alert" [size]="36" />
+      <h1>Caso no encontrado</h1>
+      <p>No existe un caso registrado con el identificador solicitado.</p>
+      <a routerLink="/enfermeria" class="mf-btn mf-btn-navy">
+        Volver al panel de enfermería
+      </a>
+    </article>
+  }
+</div>

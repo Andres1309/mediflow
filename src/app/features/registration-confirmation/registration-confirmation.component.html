@@ -1,0 +1,75 @@
+<div class="mf-container mf-page confirmation-page">
+  @if (registeredCase(); as currentCase) {
+    <article class="mf-card confirmation-card">
+      <div class="confirmation-icon" aria-hidden="true">
+        <app-icon name="check-circle" [size]="38" />
+      </div>
+
+      <span class="mf-pill mf-pill-teal">Pre-registro recibido</span>
+
+      <h1>Hemos recibido tu pre-registro</h1>
+
+      <p class="confirmation-lead">
+        Tu información quedó registrada en el módulo de recepción digital para que el personal
+        sanitario la revise a tu llegada.
+      </p>
+
+      <div class="case-number-box" aria-label="Número de caso generado">
+        <span class="case-label">Número de caso generado</span>
+        <strong class="case-number">{{ currentCase.caseNumber }}</strong>
+        <span class="case-meta">
+          Registrado el {{ currentCase.registeredAt | date: "dd/MM/yyyy 'a las' HH:mm" }} · Estado
+          operativo: {{ getStatusLabel(currentCase.operationalStatus) }}
+        </span>
+      </div>
+
+      <div class="guidance-box">
+        <h2>¿Qué debes hacer ahora?</h2>
+        <ul>
+          <li>
+            Conserva este número de caso o tu documento de identidad para presentarlo en recepción.
+          </li>
+          <li>
+            El personal sanitario revisará tu información y realizará la valoración clínica presencial
+            correspondiente.
+          </li>
+          <li>
+            Sigue en todo momento las indicaciones del equipo de enfermería y admisiones de urgencias.
+          </li>
+        </ul>
+      </div>
+
+      <app-alert-banner
+        variant="warning"
+        title="Importante"
+        message="Este comprobante confirma únicamente la recepción de tus datos. No significa que hayas recibido atención médica ni que se te haya asignado una clasificación clínica. Si tus síntomas empeoran mientras esperas, informa de inmediato al personal de urgencias."
+      />
+
+      <div class="confirmation-actions">
+        <a routerLink="/" class="mf-btn mf-btn-navy mf-btn-lg">
+          <app-icon name="arrow-left" [size]="18" />
+          <span>Regresar al inicio</span>
+        </a>
+      </div>
+    </article>
+  } @else {
+    <article class="mf-card confirmation-card">
+      <div class="confirmation-icon is-neutral" aria-hidden="true">
+        <app-icon name="info" [size]="34" />
+      </div>
+      <h1>No encontramos un pre-registro reciente en esta sesión</h1>
+      <p class="confirmation-lead">
+        Puedes iniciar un nuevo pre-registro digital o regresar a la página principal de MediFlow.
+      </p>
+      <div class="confirmation-actions">
+        <a routerLink="/registro" class="mf-btn mf-btn-primary">
+          <span>Iniciar pre-registro</span>
+          <app-icon name="arrow-right" [size]="18" />
+        </a>
+        <a routerLink="/" class="mf-btn mf-btn-outline">
+          <span>Regresar al inicio</span>
+        </a>
+      </div>
+    </article>
+  }
+</div>
