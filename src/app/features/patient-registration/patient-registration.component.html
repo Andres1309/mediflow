@@ -285,7 +285,9 @@
             />
             @if (hasError(careGroup.controls.chiefComplaint)) {
               <span class="mf-error-text">
-                {{ getErrorMessage(careGroup.controls.chiefComplaint, 'Motivo principal de consulta') }}
+                {{
+                  getErrorMessage(careGroup.controls.chiefComplaint, 'Motivo principal de consulta')
+                }}
               </span>
             }
           </div>
@@ -302,10 +304,14 @@
               placeholder="Describe qué sientes, intensidad aproximada y si hay otros síntomas asociados."
               [class.is-invalid]="hasError(careGroup.controls.symptomsDescription)"
             ></textarea>
-            <span class="mf-hint">Mínimo 10 caracteres. Evita abreviaturas ambiguas si es posible.</span>
+            <span class="mf-hint"
+              >Mínimo 10 caracteres. Evita abreviaturas ambiguas si es posible.</span
+            >
             @if (hasError(careGroup.controls.symptomsDescription)) {
               <span class="mf-error-text">
-                {{ getErrorMessage(careGroup.controls.symptomsDescription, 'Descripción de síntomas') }}
+                {{
+                  getErrorMessage(careGroup.controls.symptomsDescription, 'Descripción de síntomas')
+                }}
               </span>
             }
           </div>
@@ -344,11 +350,7 @@
                 [class.is-invalid]="hasError(careGroup.controls.previouslyTreatedForReason)"
               >
                 <label class="radio-option">
-                  <input
-                    type="radio"
-                    formControlName="previouslyTreatedForReason"
-                    [value]="true"
-                  />
+                  <input type="radio" formControlName="previouslyTreatedForReason" [value]="true" />
                   <span>Sí</span>
                 </label>
                 <label class="radio-option">
@@ -408,15 +410,25 @@
           </div>
         </div>
 
+        @if (submitError()) {
+          <p class="mf-error-text" role="alert">
+            {{ submitError() }}
+          </p>
+        }
+
         <div class="form-actions">
           <button type="button" class="mf-btn mf-btn-outline" (click)="previousStep()">
             <app-icon name="arrow-left" [size]="18" />
             <span>Volver a datos personales</span>
           </button>
 
-          <button type="submit" class="mf-btn mf-btn-primary mf-btn-lg">
-            <app-icon name="check-circle" [size]="18" />
-            <span>Enviar pre-registro</span>
+          <button type="submit" class="mf-btn mf-btn-primary mf-btn-lg" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <span>Registrando paciente...</span>
+            } @else {
+              <app-icon name="check-circle" [size]="18" />
+              <span>Enviar pre-registro</span>
+            }
           </button>
         </div>
       </section>

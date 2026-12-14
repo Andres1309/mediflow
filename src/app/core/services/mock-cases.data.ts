@@ -50,6 +50,9 @@ export const INITIAL_MOCK_CASES: EmergencyCase[] = [
         'Confirmar signos vitales iniciales y características exactas del dolor referido.',
         'Conciliar medicación habitual y alergia declarada a penicilina.',
       ],
+      alertSignals: [],
+      processingStatus: 'COMPLETED',
+      analysisOrigin: 'SIMULATED',
       generatedAt: '2026-12-11T18:55:00-05:00',
       sourceLabel: 'Información generada por IA',
       disclaimer:
@@ -134,6 +137,9 @@ export const INITIAL_MOCK_CASES: EmergencyCase[] = [
         'Control de temperatura corporal, estado de hidratación y tolerancia oral.',
         'Confirmar ausencia de signos de alarma adicionales durante valoración presencial.',
       ],
+      alertSignals: [],
+      processingStatus: 'COMPLETED',
+      analysisOrigin: 'SIMULATED',
       generatedAt: '2026-12-11T19:08:00-05:00',
       sourceLabel: 'Información generada por IA',
       disclaimer:
@@ -213,6 +219,9 @@ export const INITIAL_MOCK_CASES: EmergencyCase[] = [
         'Inspección física de extremidad inferior derecha, movilidad y perfusión distal.',
         'Considerar edad y antecedente de osteopenia durante la revisión clínica.',
       ],
+      alertSignals: [],
+      processingStatus: 'COMPLETED',
+      analysisOrigin: 'SIMULATED',
       generatedAt: '2026-12-11T18:20:00-05:00',
       sourceLabel: 'Información generada por IA',
       disclaimer:
@@ -318,6 +327,9 @@ export const INITIAL_MOCK_CASES: EmergencyCase[] = [
       areasForProfessionalReview: [
         'Valoración abdominal presencial y verificación de signos vitales por personal de enfermería y medicina.',
       ],
+      alertSignals: [],
+      processingStatus: 'COMPLETED',
+      analysisOrigin: 'SIMULATED',
       generatedAt: '2026-12-11T17:40:00-05:00',
       sourceLabel: 'Información generada por IA',
       disclaimer:
@@ -443,6 +455,9 @@ export const INITIAL_MOCK_CASES: EmergencyCase[] = [
         'Confirmar integridad de vía aérea y extensión cutánea durante valoración presencial.',
         'Indagar manejo previo recibido en episodio anterior.',
       ],
+      alertSignals: [],
+      processingStatus: 'COMPLETED',
+      analysisOrigin: 'SIMULATED',
       generatedAt: '2026-12-11T16:10:00-05:00',
       sourceLabel: 'Información generada por IA',
       disclaimer:

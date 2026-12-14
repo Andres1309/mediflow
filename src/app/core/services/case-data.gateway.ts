@@ -1,3 +1,4 @@
+
 import { Signal } from '@angular/core';
 import {
   CaseHistory,
@@ -14,32 +15,46 @@ export interface SaveNursingAssessmentOptions {
 }
 
 /**
- * Abstraction layer for emergency case persistence and workflow state transitions.
+ * Contrato común para persistencia y gestión de casos.
+ * Admite implementaciones síncronas (simulador) y asíncronas (API HTTP).
  */
 export abstract class CaseDataGateway {
   abstract readonly cases: Signal<EmergencyCase[]>;
   abstract readonly stats: Signal<DashboardStats>;
   abstract readonly lastCreatedCase: Signal<EmergencyCase | null>;
 
-  abstract createCase(payload: CreateCasePayload): EmergencyCase;
-  abstract getAllCases(): EmergencyCase[];
-  abstract getCaseById(id: string): EmergencyCase | undefined;
+  abstract loadDashboard(): Promise<void> | void;
 
-  abstract startNursingReview(caseId: string, actor: string): EmergencyCase | undefined;
+  abstract loadCaseById(
+    id: string,
+  ): Promise<EmergencyCase> | EmergencyCase;
+
+  abstract createCase(
+    payload: CreateCasePayload,
+  ): Promise<EmergencyCase> | EmergencyCase;
+
+  abstract startNursingReview(
+    caseId: string,
+    actor: string,
+  ): Promise<EmergencyCase | undefined> | EmergencyCase | undefined;
+
   abstract registerProfessionalAssessment(
     caseId: string,
     assessment: Omit<NursingAssessment, 'id' | 'recordedAt' | 'updatedAt'>,
-    options?: SaveNursingAssessmentOptions
-  ): EmergencyCase | undefined;
+    options?: SaveNursingAssessmentOptions,
+  ): Promise<EmergencyCase | undefined> | EmergencyCase | undefined;
 
   abstract startMedicalAttention(
     caseId: string,
-    payload: StartMedicalAttentionPayload
-  ): EmergencyCase | undefined;
+    payload: StartMedicalAttentionPayload,
+  ): Promise<EmergencyCase | undefined> | EmergencyCase | undefined;
+
   abstract completeMedicalAttention(
     caseId: string,
-    payload: CompleteMedicalAttentionPayload
-  ): EmergencyCase | undefined;
+    payload: CompleteMedicalAttentionPayload,
+  ): Promise<EmergencyCase | undefined> | EmergencyCase | undefined;
 
-  abstract getCaseHistory(caseId: string): CaseHistory[];
+  abstract getCaseHistory(
+    caseId: string,
+  ): Promise<CaseHistory[]> | CaseHistory[];
 }

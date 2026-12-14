@@ -1,12 +1,7 @@
 import { AlertSignal } from './alert-signal.model';
 import { CaseHistory } from './case-history.model';
 import { MedicalAttention } from './medical-attention.model';
-import {
-  DocumentType,
-  HealthEntityOption,
-  Patient,
-  PatientSex,
-} from './patient.model';
+import { DocumentType, HealthEntityOption, Patient, PatientSex } from './patient.model';
 import { NursingAssessment } from './professional-assessment.model';
 
 export type OperationalStatus =
@@ -68,6 +63,17 @@ export interface AiStructuredSummary {
   disclaimer: string;
 }
 
+export type PriorityRecommendationLevel =
+  'IMMEDIATE' | 'HIGH' | 'MODERATE' | 'LOW' | 'INSUFFICIENT_INFORMATION';
+
+export interface PriorityRecommendation {
+  level: PriorityRecommendationLevel;
+  justification: string;
+  supportingSignals: string[];
+  missingInformation: string[];
+  disclaimer: string;
+}
+
 export interface EmergencyCase {
   id: string;
   caseNumber: string;
@@ -86,6 +92,7 @@ export interface EmergencyCase {
   professionalAssessment?: NursingAssessment;
   medicalAttention?: MedicalAttention;
   history: CaseHistory[];
+  priorityRecommendation?: PriorityRecommendation;
 }
 
 export interface CreateCasePayload {

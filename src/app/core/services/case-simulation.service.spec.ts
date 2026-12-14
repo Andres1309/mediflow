@@ -1,4 +1,7 @@
+
 import { TestBed } from '@angular/core/testing';
+import { AiAnalysisGateway } from './ai-analysis.gateway';
+import { AiSummarySimulatorService } from './ai-summary-simulator.service';
 import { CaseSimulationService } from './case-simulation.service';
 import { formatHealthAffiliation } from './patient-formatters';
 
@@ -6,7 +9,15 @@ describe('CaseSimulationService', () => {
   let service: CaseSimulationService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AiAnalysisGateway,
+          useClass: AiSummarySimulatorService,
+        },
+      ],
+    });
+
     service = TestBed.inject(CaseSimulationService);
   });
 
@@ -17,8 +28,9 @@ describe('CaseSimulationService', () => {
     const carlos = cases.find(
       (c) => c.patient.firstName === 'Carlos' && c.patient.lastName === 'Rodríguez'
     );
+
     expect(carlos).toBeDefined();
-    expect(carlos?.operationalStatus).toBe('Pendiente de valoración');
+    expect(carlos?.operationalStatus).toBe('PENDING_NURSING_REVIEW');
     expect(carlos?.professionalAssessment).toBeUndefined();
     expect(carlos?.alertSignals.some((s) => s.severity === 'immediate_review')).toBe(true);
   });
@@ -40,7 +52,7 @@ describe('CaseSimulationService', () => {
     });
 
     expect(created.caseNumber).toMatch(/^MF-\d{4}-\d{4}$/);
-    expect(created.operationalStatus).toBe('Recibido');
+    expect(created.operationalStatus).toBe('PENDING_NURSING_REVIEW');
     expect(created.professionalAssessment).toBeUndefined();
     expect(formatHealthAffiliation(created.patient)).toBe('Otra (Aseguradora Demo Salud)');
     expect(created.alertSignals.some((s) => s.severity === 'immediate_review')).toBe(true);
@@ -48,28 +60,30 @@ describe('CaseSimulationService', () => {
     expect(service.lastCreatedCase()?.id).toBe(created.id);
   });
 
-  it('should update operational status and register manual professional assessment', () => {
+  it('should start nursing review and register manual professional assessment', () => {
     const target = service.getAllCases()[0];
-    const updatedStatus = service.updateOperationalStatus(
-      target.id,
-      'En valoración',
-      'Enf. Prueba'
-    );
-    expect(updatedStatus?.operationalStatus).toBe('En valoración');
 
-    const assessed = service.registerProfessionalAssessment(
-      target.id,
-      {
-        responsibleProfessional: 'Dr. Prueba Clínica',
-        observations: 'Paciente valorado en cubículo de urgencias.',
-        triageClassification: 'II',
-        assessedAt: '2026-12-11T19:20',
-      },
-      'Valorado'
-    );
+    const reviewStarted = service.startNursingReview(target.id, 'Enf. Prueba');
 
-    expect(assessed?.operationalStatus).toBe('Valorado');
+    expect(reviewStarted?.operationalStatus).toBe('NURSING_REVIEW_IN_PROGRESS');
+    expect(
+      reviewStarted?.history.some((h) => h.actionType === 'NURSING_REVIEW_STARTED')
+    ).toBe(true);
+
+    const assessed = service.registerProfessionalAssessment(target.id, {
+      responsibleProfessional: 'Dr. Prueba Clínica',
+      observations: 'Paciente valorado en cubículo de urgencias.',
+      triageClassification: 'II',
+      assessedAt: '2026-12-11T19:20',
+    });
+
+    expect(assessed?.operationalStatus).toBe('PENDING_MEDICAL_ATTENTION');
     expect(assessed?.professionalAssessment?.triageClassification).toBe('II');
-    expect(assessed?.history.some((h) => h.actionType === 'ASSESSMENT_RECORDED')).toBe(true);
+    expect(
+      assessed?.history.some((h) => h.actionType === 'NURSING_ASSESSMENT_RECORDED')
+    ).toBe(true);
+    expect(
+      assessed?.history.some((h) => h.actionType === 'TRIAGE_ASSIGNED')
+    ).toBe(true);
   });
 });

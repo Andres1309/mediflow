@@ -1,0 +1,159 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: MediFlow - Serverless backend
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - x86_64
+    MemorySize: 256
+    Timeout: 30
+    LoggingConfig:
+      LogFormat: JSON
+
+Resources:
+  MediFlowApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      Cors:
+        AllowMethods: "'GET,POST,PUT,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+
+  CasesFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/cases.ts
+        Bundle: true
+        Minify: false
+        Target: es2022
+        Sourcemap: true
+        Format: cjs
+    Properties:
+      Handler: cases.handler
+
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CasesTable
+        - Statement:
+            - Sid: AllowNovaLiteInferenceProfile
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource:
+                - arn:aws:bedrock:us-east-2:984941514451:inference-profile/us.amazon.nova-lite-v1:0
+
+            - Sid: AllowNovaLiteFoundationModels
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource:
+                - arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0
+                - arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-lite-v1:0
+                - arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-lite-v1:0
+              Condition:
+                StringEquals:
+                  bedrock:InferenceProfileArn: arn:aws:bedrock:us-east-2:984941514451:inference-profile/us.amazon.nova-lite-v1:0
+
+      Environment:
+        Variables:
+          CASES_TABLE: !Ref CasesTable
+          DYNAMODB_ENDPOINT: ''
+          BEDROCK_MODEL_ID: us.amazon.nova-lite-v1:0
+      Events:
+        CreateCase:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases
+            Method: POST
+        AnalyzeCase:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases/{id}/ai-analysis
+            Method: POST
+        GetCases:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases
+            Method: GET
+        GetCaseById:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases/{id}
+            Method: GET
+        StartNursingReview:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases/{id}/nursing-review
+            Method: POST
+        SaveAssessment:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases/{id}/assessment
+            Method: PUT
+        StartMedicalAttention:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases/{id}/medical-attention
+            Method: PUT
+        CompleteMedicalAttention:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases/{id}/medical-attention/completion
+            Method: PUT
+        GetCaseHistory:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /cases/{id}/history
+            Method: GET
+        GetDashboardStats:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MediFlowApi
+            Path: /dashboard/stats
+            Method: GET
+
+  CasesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: mediflow-cases
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: caseId
+          AttributeType: S
+        - AttributeName: operationalStatus
+          AttributeType: S
+        - AttributeName: registeredAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: caseId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: StatusRegisteredAtIndex
+          KeySchema:
+            - AttributeName: operationalStatus
+              KeyType: HASH
+            - AttributeName: registeredAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+Outputs:
+  ApiUrl:
+    Description: MediFlow API Gateway endpoint
+    Value: !Sub 'https://${MediFlowApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/'

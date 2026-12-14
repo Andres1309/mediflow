@@ -1,4 +1,19 @@
 <div class="mf-container mf-page dashboard-page">
+  @if (isLoading()) {
+    <p role="status">Cargando casos y estadísticas...</p>
+  }
+
+  @if (dashboardError(); as error) {
+    <app-alert-banner variant="danger" title="Error al cargar el dashboard" [message]="error" />
+    <button type="button" class="mf-btn mf-btn-outline" (click)="loadDashboard()">
+      Reintentar
+    </button>
+  }
+
+  @if (actionError(); as error) {
+    <app-alert-banner variant="danger" title="No se pudo iniciar la revisión" [message]="error" />
+  }
+
   <header class="dashboard-header">
     <div>
       <span class="mf-pill mf-pill-navy">Recepción hospitalaria · Enfermería y Triage</span>
@@ -146,7 +161,9 @@
       </div>
     </div>
 
-    @if (filteredCases().length > 0) {
+    @if (isLoading()) {
+      <p role="status">Consultando registros...</p>
+    } @else if (filteredCases().length > 0) {
       <div class="table-wrapper">
         <table class="cases-table">
           <thead>
@@ -218,8 +235,11 @@
                         type="button"
                         class="mf-btn mf-btn-primary mf-btn-sm"
                         (click)="startReviewAndOpen(item)"
+                        [disabled]="processingCaseId() !== null"
                       >
-                        <span>Iniciar revisión</span>
+                        <span>
+                          {{ processingCaseId() === item.id ? 'Iniciando...' : 'Iniciar revisión' }}
+                        </span>
                       </button>
                     }
                     <a [routerLink]="['/caso', item.id]" class="mf-btn mf-btn-navy mf-btn-sm">

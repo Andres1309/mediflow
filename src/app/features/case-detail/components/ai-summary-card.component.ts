@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { AiStructuredSummary } from '../../../core/models';
+import { AiStructuredSummary, PriorityRecommendation } from '../../../core/models';
 import { IconComponent } from '../../../shared/components';
 
 @Component({
@@ -16,17 +16,71 @@ import { IconComponent } from '../../../shared/components';
             <app-icon name="sparkles" [size]="16" />
             <span>Análisis informativo de IA</span>
           </span>
-          <h2 id="ai-summary-heading" class="mf-card-title">
-            B. Análisis informativo de IA
-          </h2>
+          <h2 id="ai-summary-heading" class="mf-card-title">B. Análisis informativo de IA</h2>
         </div>
         <span class="ai-source">{{ summary().sourceLabel }}</span>
       </div>
 
       <p class="ai-guidance-note">
-        Esta información organiza los datos ingresados por el paciente para facilitar la revisión
-        sanitaria. No determina prioridad clínica ni asigna o recomienda nivel de triage.
+        Amazon Bedrock analiza la información reportada y genera una recomendación orientativa de
+        prioridad para apoyar la revisión del personal sanitario. No asigna el triage oficial.
       </p>
+
+      @if (priorityRecommendation(); as recommendation) {
+        <div class="ai-priority-block">
+          <div class="ai-priority-header">
+            <div>
+              <h3>Recomendación orientativa de prioridad</h3>
+              <span class="ai-priority-level">
+                @switch (recommendation.level) {
+                  @case ('IMMEDIATE') {
+                    Inmediata
+                  }
+                  @case ('HIGH') {
+                    Alta
+                  }
+                  @case ('MODERATE') {
+                    Moderada
+                  }
+                  @case ('LOW') {
+                    Baja
+                  }
+                  @case ('INSUFFICIENT_INFORMATION') {
+                    Información insuficiente
+                  }
+                }
+              </span>
+            </div>
+            <app-icon name="sparkles" [size]="22" />
+          </div>
+
+          <p>{{ recommendation.justification }}</p>
+
+          @if (recommendation.supportingSignals.length > 0) {
+            <h4>Señales que respaldan la recomendación</h4>
+            <ul>
+              @for (signal of recommendation.supportingSignals; track signal) {
+                <li>{{ signal }}</li>
+              }
+            </ul>
+          }
+
+          @if (recommendation.missingInformation.length > 0) {
+            <h4>Información faltante</h4>
+            <ul>
+              @for (missing of recommendation.missingInformation; track missing) {
+                <li>{{ missing }}</li>
+              }
+            </ul>
+          }
+
+          <p class="ai-priority-disclaimer">{{ recommendation.disclaimer }}</p>
+        </div>
+      } @else {
+        <div class="ai-priority-pending">
+          La recomendación de prioridad no está disponible para este caso.
+        </div>
+      }
 
       <div class="ai-grid">
         <div class="ai-block">
@@ -149,6 +203,77 @@ import { IconComponent } from '../../../shared/components';
       color: var(--mf-text-primary);
     }
 
+    .ai-priority-block {
+      margin-bottom: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--mf-teal-500);
+      border-radius: var(--mf-radius-md);
+      background: var(--mf-teal-50);
+    }
+
+    .ai-priority-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.65rem;
+      color: var(--mf-navy-800);
+    }
+
+    .ai-priority-header h3 {
+      margin: 0 0 0.45rem;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ai-priority-level {
+      display: inline-block;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: var(--mf-navy-900);
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .ai-priority-block p {
+      margin: 0 0 0.7rem;
+      font-size: 0.88rem;
+      color: var(--mf-text-primary);
+    }
+
+    .ai-priority-block h4 {
+      margin: 0.8rem 0 0.35rem;
+      font-size: 0.8rem;
+      color: var(--mf-navy-800);
+    }
+
+    .ai-priority-block ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+    }
+
+    .ai-priority-disclaimer {
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--mf-border);
+      font-size: 0.78rem !important;
+      color: var(--mf-text-muted) !important;
+    }
+
+    .ai-priority-pending {
+      margin-bottom: 1rem;
+      padding: 0.8rem 1rem;
+      border: 1px dashed var(--mf-border);
+      border-radius: var(--mf-radius-md);
+      color: var(--mf-text-muted);
+      font-size: 0.85rem;
+    }
+
     .ai-footer {
       margin-top: 1rem;
       padding-top: 0.75rem;
@@ -163,4 +288,5 @@ import { IconComponent } from '../../../shared/components';
 })
 export class AiSummaryCardComponent {
   readonly summary = input.required<AiStructuredSummary>();
+  readonly priorityRecommendation = input<PriorityRecommendation | undefined>(undefined);
 }

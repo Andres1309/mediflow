@@ -6,7 +6,22 @@
     </a>
   </div>
 
-  @if (currentCase(); as item) {
+  @if (isLoadingCase()) {
+    <article class="mf-card mf-empty-state" role="status" aria-live="polite">
+      <h1>Cargando información del caso...</h1>
+      <p>Estamos consultando los datos registrados en el sistema.</p>
+    </article>
+  } @else if (caseLoadError(); as error) {
+    <article class="mf-card mf-empty-state">
+      <app-icon name="alert" [size]="36" />
+      <h1>No fue posible cargar el caso</h1>
+      <p>{{ error }}</p>
+
+      <button type="button" class="mf-btn mf-btn-primary" (click)="retryLoadCase()">
+        Reintentar
+      </button>
+    </article>
+  } @else if (currentCase(); as item) {
     <header class="mf-card case-header">
       <div class="case-header-main">
         <div class="case-badges">
@@ -30,6 +45,14 @@
         <strong>{{ getStatusLabel(item.operationalStatus) }}</strong>
       </div>
     </header>
+
+    @if (actionError(); as error) {
+      <app-alert-banner
+        variant="danger"
+        title="No se pudo completar la operación"
+        [message]="error"
+      />
+    }
 
     @if (feedbackMessage(); as feedback) {
       <app-alert-banner variant="success" title="Actualización registrada" [message]="feedback" />
@@ -106,7 +129,9 @@
               </div>
               <div>
                 <span class="meta-label">Atención previa por este motivo</span>
-                <strong>{{ item.previouslyTreatedForReason ? 'Sí reportada' : 'No reportada' }}</strong>
+                <strong>{{
+                  item.previouslyTreatedForReason ? 'Sí reportada' : 'No reportada'
+                }}</strong>
               </div>
             </div>
 
@@ -130,7 +155,10 @@
         </section>
 
         <!-- B. ANÁLISIS INFORMATIVO DE IA -->
-        <app-ai-summary-card [summary]="item.aiSummary" />
+        <app-ai-summary-card
+          [summary]="item.aiSummary"
+          [priorityRecommendation]="item.priorityRecommendation"
+        />
         <app-alert-signals-card [signals]="item.alertSignals" />
       </div>
 
@@ -149,12 +177,23 @@
           @if (isPendingNursingStart()) {
             <div class="stage-callout">
               <p>
-                Este caso se encuentra en espera de revisión de enfermería. Revisa la información del
-                paciente y las señales de alerta antes de iniciar la valoración.
+                Este caso se encuentra en espera de revisión de enfermería. Revisa la información
+                del paciente y las señales de alerta antes de iniciar la valoración.
               </p>
-              <button type="button" class="mf-btn mf-btn-primary" (click)="startNursingReview()">
+              <button
+                type="button"
+                class="mf-btn mf-btn-primary"
+                (click)="startNursingReview()"
+                [disabled]="isStartingNursingReview()"
+              >
                 <app-icon name="stethoscope" [size]="18" />
-                <span>Iniciar revisión de enfermería</span>
+                <span>
+                  {{
+                    isStartingNursingReview()
+                      ? 'Iniciando revisión...'
+                      : 'Iniciar revisión de enfermería'
+                  }}
+                </span>
               </button>
             </div>
           }
@@ -162,7 +201,9 @@
           @if (item.professionalAssessment && !correctionMode()) {
             <div class="recorded-assessment">
               <div class="recorded-top">
-                <span class="triage-pill">Triage {{ item.professionalAssessment.triageClassification }}</span>
+                <span class="triage-pill"
+                  >Triage {{ item.professionalAssessment.triageClassification }}</span
+                >
                 <span class="recorded-time">
                   {{ item.professionalAssessment.assessedAt | date: 'dd/MM/yyyy HH:mm' }}
                 </span>
@@ -204,7 +245,9 @@
                     [class.is-invalid]="hasNursingError('responsibleProfessional')"
                   />
                   @if (hasNursingError('responsibleProfessional')) {
-                    <span class="mf-error-text">Ingresa el nombre del profesional responsable.</span>
+                    <span class="mf-error-text"
+                      >Ingresa el nombre del profesional responsable.</span
+                    >
                   }
                 </div>
 
@@ -281,14 +324,22 @@
                     Cancelar
                   </button>
                 }
-                <button type="submit" class="mf-btn mf-btn-primary submit-full-btn">
+                <button
+                  type="submit"
+                  class="mf-btn mf-btn-primary submit-full-btn"
+                  [disabled]="isSavingNursingAssessment()"
+                >
                   <app-icon name="check-circle" [size]="18" />
                   <span>
-                    {{
-                      correctionMode()
-                        ? 'Guardar actualización de valoración'
-                        : 'Guardar valoración de enfermería'
-                    }}
+                    @if (isSavingNursingAssessment()) {
+                      Guardando valoración...
+                    } @else {
+                      {{
+                        correctionMode()
+                          ? 'Guardar actualización de valoración'
+                          : 'Guardar valoración de enfermería'
+                      }}
+                    }
                   </span>
                 </button>
               </div>
@@ -352,11 +403,7 @@
           }
 
           @if (item.operationalStatus === 'PENDING_MEDICAL_ATTENTION') {
-            <form
-              [formGroup]="startMedicalForm"
-              (ngSubmit)="onStartMedicalAttention()"
-              novalidate
-            >
+            <form [formGroup]="startMedicalForm" (ngSubmit)="onStartMedicalAttention()" novalidate>
               <div class="mf-form-grid">
                 <div class="mf-field">
                   <label for="attendingPhysician" class="mf-label">
@@ -402,9 +449,19 @@
                 </div>
               </div>
 
-              <button type="submit" class="mf-btn mf-btn-navy submit-full-btn">
+              <button
+                type="submit"
+                class="mf-btn mf-btn-navy submit-full-btn"
+                [disabled]="isStartingMedicalAttention()"
+              >
                 <app-icon name="activity" [size]="18" />
-                <span>Iniciar atención médica</span>
+                <span>
+                  {{
+                    isStartingMedicalAttention()
+                      ? 'Iniciando atención...'
+                      : 'Iniciar atención médica'
+                  }}
+                </span>
               </button>
             </form>
           }
@@ -468,9 +525,19 @@
                 </div>
               </div>
 
-              <button type="submit" class="mf-btn mf-btn-primary submit-full-btn">
+              <button
+                type="submit"
+                class="mf-btn mf-btn-primary submit-full-btn"
+                [disabled]="isCompletingMedicalAttention()"
+              >
                 <app-icon name="check-circle" [size]="18" />
-                <span>Finalizar atención médica</span>
+                <span>
+                  {{
+                    isCompletingMedicalAttention()
+                      ? 'Finalizando atención...'
+                      : 'Finalizar atención médica'
+                  }}
+                </span>
               </button>
             </form>
           }
@@ -485,9 +552,7 @@
       <app-icon name="alert" [size]="36" />
       <h1>Caso no encontrado</h1>
       <p>No existe un caso registrado con el identificador solicitado.</p>
-      <a routerLink="/enfermeria" class="mf-btn mf-btn-navy">
-        Volver al panel de enfermería
-      </a>
+      <a routerLink="/enfermeria" class="mf-btn mf-btn-navy"> Volver al panel de enfermería </a>
     </article>
   }
 </div>

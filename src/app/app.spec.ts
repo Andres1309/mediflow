@@ -3,6 +3,8 @@ import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService, CaseDataGateway, CaseSimulationService } from './core/services';
+import { AiAnalysisGateway } from './core/services/ai-analysis.gateway';
+import { AiSummarySimulatorService } from './core/services/ai-summary-simulator.service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -11,6 +13,7 @@ describe('App', () => {
       providers: [
         provideRouter(routes),
         { provide: CaseDataGateway, useExisting: CaseSimulationService },
+        { provide: AiAnalysisGateway, useClass: AiSummarySimulatorService },
       ],
     }).compileComponents();
   });

@@ -21,7 +21,7 @@ export class CaseSimulationService extends CaseDataGateway {
   private readonly aiGateway = inject(AiAnalysisGateway);
 
   private readonly casesState = signal<EmergencyCase[]>(
-    INITIAL_MOCK_CASES.map((item) => structuredClone(item))
+    INITIAL_MOCK_CASES.map((item) => structuredClone(item)),
   );
   private readonly lastCreatedCaseState = signal<EmergencyCase | null>(null);
   private sequenceCounter = INITIAL_MOCK_CASES.length + 1;
@@ -29,23 +29,35 @@ export class CaseSimulationService extends CaseDataGateway {
   readonly cases: Signal<EmergencyCase[]> = this.casesState.asReadonly();
   readonly lastCreatedCase: Signal<EmergencyCase | null> = this.lastCreatedCaseState.asReadonly();
 
+  loadDashboard(): void {
+  }
+
+  loadCaseById(id: string): EmergencyCase {
+    const emergencyCase = this.getCaseById(id);
+
+    if (!emergencyCase) {
+      throw new Error(`No se encontró el caso con identificador ${id}.`);
+    }
+
+    return emergencyCase;
+  }
+
   readonly stats: Signal<DashboardStats> = computed(() => {
     const items = this.casesState();
     return {
       totalReceived: items.length,
       pendingNursingReview: items.filter(
         (c) =>
-          c.operationalStatus === 'PENDING_NURSING_REVIEW' ||
-          c.operationalStatus === 'RECIBIDO'
+          c.operationalStatus === 'PENDING_NURSING_REVIEW' || c.operationalStatus === 'RECIBIDO',
       ).length,
       nursingReviewInProgress: items.filter(
-        (c) => c.operationalStatus === 'NURSING_REVIEW_IN_PROGRESS'
+        (c) => c.operationalStatus === 'NURSING_REVIEW_IN_PROGRESS',
       ).length,
       pendingMedicalAttention: items.filter(
-        (c) => c.operationalStatus === 'PENDING_MEDICAL_ATTENTION'
+        (c) => c.operationalStatus === 'PENDING_MEDICAL_ATTENTION',
       ).length,
       medicalAttentionInProgress: items.filter(
-        (c) => c.operationalStatus === 'MEDICAL_ATTENTION_IN_PROGRESS'
+        (c) => c.operationalStatus === 'MEDICAL_ATTENTION_IN_PROGRESS',
       ).length,
       completed: items.filter((c) => c.operationalStatus === 'COMPLETED').length,
     };
@@ -62,7 +74,7 @@ export class CaseSimulationService extends CaseDataGateway {
     const { summary: aiSummary, alertSignals } = this.aiGateway.analyzeCaseIntake(
       payload,
       nowIso,
-      caseId
+      caseId,
     );
 
     const newCase: EmergencyCase = {
@@ -81,7 +93,9 @@ export class CaseSimulationService extends CaseDataGateway {
         phone: payload.phone.trim(),
         healthEntity: payload.healthEntity || undefined,
         healthEntityOther:
-          payload.healthEntity === 'Otra' ? payload.healthEntityOther?.trim() || undefined : undefined,
+          payload.healthEntity === 'Otra'
+            ? payload.healthEntityOther?.trim() || undefined
+            : undefined,
         email: payload.email?.trim() || undefined,
       },
       chiefComplaint: payload.chiefComplaint.trim(),
@@ -111,11 +125,11 @@ export class CaseSimulationService extends CaseDataGateway {
     return newCase;
   }
 
-  override getAllCases(): EmergencyCase[] {
+  getAllCases(): EmergencyCase[] {
     return this.casesState();
   }
 
-  override getCaseById(id: string): EmergencyCase | undefined {
+  getCaseById(id: string): EmergencyCase | undefined {
     return this.casesState().find((c) => c.id === id || c.caseNumber === id);
   }
 
@@ -154,7 +168,7 @@ export class CaseSimulationService extends CaseDataGateway {
   override registerProfessionalAssessment(
     caseId: string,
     assessment: Omit<NursingAssessment, 'id' | 'recordedAt' | 'updatedAt'>,
-    options?: SaveNursingAssessmentOptions
+    options?: SaveNursingAssessmentOptions,
   ): EmergencyCase | undefined {
     const existing = this.getCaseById(caseId);
     if (!existing) {
@@ -164,7 +178,7 @@ export class CaseSimulationService extends CaseDataGateway {
     const isCorrection = options?.isCorrection === true;
     if (existing.professionalAssessment && !isCorrection) {
       throw new Error(
-        'La valoración inicial de enfermería ya fue registrada. Utiliza la acción explícita de corrección o actualización.'
+        'La valoración inicial de enfermería ya fue registrada. Utiliza la acción explícita de corrección o actualización.',
       );
     }
 
@@ -192,7 +206,7 @@ export class CaseSimulationService extends CaseDataGateway {
 
     const newEntries: CaseHistory[] = [];
     const hasStartedNursingReview = existing.history.some(
-      (entry) => entry.actionType === 'NURSING_REVIEW_STARTED'
+      (entry) => entry.actionType === 'NURSING_REVIEW_STARTED',
     );
 
     if (!hasStartedNursingReview) {
@@ -201,7 +215,8 @@ export class CaseSimulationService extends CaseDataGateway {
         caseId: existing.id,
         actionType: 'NURSING_REVIEW_STARTED',
         title: 'Inicio de revisión de enfermería',
-        description: 'Enfermería revisó la información del paciente antes de registrar la valoración.',
+        description:
+          'Enfermería revisó la información del paciente antes de registrar la valoración.',
         actor: responsible,
         timestamp: nowIso,
       });
@@ -249,7 +264,7 @@ export class CaseSimulationService extends CaseDataGateway {
 
   override startMedicalAttention(
     caseId: string,
-    payload: StartMedicalAttentionPayload
+    payload: StartMedicalAttentionPayload,
   ): EmergencyCase | undefined {
     const existing = this.getCaseById(caseId);
     if (!existing) {
@@ -258,7 +273,7 @@ export class CaseSimulationService extends CaseDataGateway {
 
     if (!existing.professionalAssessment) {
       throw new Error(
-        'El caso requiere valoración y clasificación de triage de enfermería antes de iniciar atención médica.'
+        'El caso requiere valoración y clasificación de triage de enfermería antes de iniciar atención médica.',
       );
     }
 
@@ -296,7 +311,7 @@ export class CaseSimulationService extends CaseDataGateway {
 
   override completeMedicalAttention(
     caseId: string,
-    payload: CompleteMedicalAttentionPayload
+    payload: CompleteMedicalAttentionPayload,
   ): EmergencyCase | undefined {
     const existing = this.getCaseById(caseId);
     if (!existing || !existing.medicalAttention) {
@@ -340,7 +355,7 @@ export class CaseSimulationService extends CaseDataGateway {
 
   private updateCaseById(
     caseId: string,
-    updater: (item: EmergencyCase) => EmergencyCase
+    updater: (item: EmergencyCase) => EmergencyCase,
   ): EmergencyCase | undefined {
     let updated: EmergencyCase | undefined;
     this.casesState.update((items) =>
@@ -350,7 +365,7 @@ export class CaseSimulationService extends CaseDataGateway {
         }
         updated = updater(item);
         return updated;
-      })
+      }),
     );
     return updated;
   }

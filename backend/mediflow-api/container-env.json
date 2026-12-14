@@ -1,0 +1,7 @@
+{
+  "DYNAMODB_ENDPOINT": "http://host.docker.internal:8001",
+  "CASES_TABLE": "mediflow-cases",
+  "AWS_ACCESS_KEY_ID": "local",
+  "AWS_SECRET_ACCESS_KEY": "local",
+  "AWS_REGION": "us-east-2"
+}

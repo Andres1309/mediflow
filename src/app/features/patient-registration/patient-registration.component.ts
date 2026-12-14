@@ -19,6 +19,7 @@ import {
 } from '../../core/models';
 import { CaseDataGateway } from '../../core/services';
 import { AlertBannerComponent, IconComponent } from '../../shared/components';
+import { HttpErrorResponse } from '@angular/common/http';
 
 function notFutureDateValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -77,6 +78,9 @@ export class PatientRegistrationComponent {
 
   protected readonly currentStep = signal<1 | 2>(1);
   protected readonly submitAttempted = signal(false);
+
+  protected readonly isSubmitting = signal(false);
+  protected readonly submitError = signal<string | null>(null);
 
   protected readonly registrationForm = this.fb.nonNullable.group({
     personalInfo: this.fb.group({
@@ -178,8 +182,14 @@ export class PatientRegistrationComponent {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
     this.submitAttempted.set(true);
+    this.submitError.set(null);
+
+    if (this.isSubmitting()) {
+      return;
+    }
+
     if (this.personalGroup.invalid) {
       this.personalGroup.markAllAsTouched();
       this.currentStep.set(1);
@@ -216,10 +226,28 @@ export class PatientRegistrationComponent {
       knownAllergies: care.knownAllergies || undefined,
     };
 
-    const createdCase = this.caseGateway.createCase(payload);
-    void this.router.navigate(['/registro-confirmado'], {
-      queryParams: { caso: createdCase.caseNumber },
-    });
+    this.isSubmitting.set(true);
+
+    try {
+      const createdCase = await this.caseGateway.createCase(payload);
+
+      await this.router.navigate(['/registro-confirmado'], {
+        queryParams: { caso: createdCase.id },
+      });
+    } catch (error: unknown) {
+      if (error instanceof HttpErrorResponse) {
+        this.submitError.set(
+          error.error?.message ??
+            'No fue posible registrar el paciente. Verifica la conexión e inténtalo nuevamente.',
+        );
+      } else {
+        this.submitError.set(
+          'Ocurrió un error inesperado al registrar el paciente. Inténtalo nuevamente.',
+        );
+      }
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
   protected hasError(control: AbstractControl): boolean {
@@ -253,7 +281,11 @@ export class PatientRegistrationComponent {
     if (control.errors['futureDate'] || control.errors['futureDateTime']) {
       return 'La fecha ingresada no puede ser futura.';
     }
-    if (control.errors['tooOldDate'] || control.errors['invalidDate'] || control.errors['invalidDateTime']) {
+    if (
+      control.errors['tooOldDate'] ||
+      control.errors['invalidDate'] ||
+      control.errors['invalidDateTime']
+    ) {
       return 'Ingresa una fecha válida.';
     }
     return 'Valor inválido.';

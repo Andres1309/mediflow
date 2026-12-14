@@ -1,5 +1,35 @@
+
 <div class="mf-container mf-page confirmation-page">
-  @if (registeredCase(); as currentCase) {
+  @if (confirmationState().status === 'loading') {
+    <article class="mf-card confirmation-card">
+      <div class="confirmation-icon is-neutral" aria-hidden="true">
+        <app-icon name="info" [size]="34" />
+      </div>
+      <h1>Consultando tu pre-registro</h1>
+      <p class="confirmation-lead">
+        Estamos recuperando la información del registro. Por favor, espera.
+      </p>
+    </article>
+  } @else if (confirmationState().status === 'error') {
+    <article class="mf-card confirmation-card">
+      <div class="confirmation-icon is-neutral" aria-hidden="true">
+        <app-icon name="info" [size]="34" />
+      </div>
+      <h1>No fue posible consultar tu pre-registro</h1>
+      <p class="confirmation-lead">
+        Ocurrió un problema de conexión con el servidor. Tu registro podría haberse guardado
+        correctamente. Intenta actualizar esta página.
+      </p>
+      <div class="confirmation-actions">
+        <button type="button" class="mf-btn mf-btn-primary" (click)="reloadPage()">
+          Reintentar consulta
+        </button>
+        <a routerLink="/" class="mf-btn mf-btn-outline">
+          Regresar al inicio
+        </a>
+      </div>
+    </article>
+  } @else if (registeredCase(); as currentCase) {
     <article class="mf-card confirmation-card">
       <div class="confirmation-icon" aria-hidden="true">
         <app-icon name="check-circle" [size]="38" />
@@ -57,9 +87,10 @@
       <div class="confirmation-icon is-neutral" aria-hidden="true">
         <app-icon name="info" [size]="34" />
       </div>
-      <h1>No encontramos un pre-registro reciente en esta sesión</h1>
+      <h1>No encontramos el pre-registro solicitado</h1>
       <p class="confirmation-lead">
-        Puedes iniciar un nuevo pre-registro digital o regresar a la página principal de MediFlow.
+        No encontramos un caso asociado al identificador recibido. Puedes iniciar un nuevo
+        pre-registro digital o regresar a la página principal de MediFlow.
       </p>
       <div class="confirmation-actions">
         <a routerLink="/registro" class="mf-btn mf-btn-primary">
