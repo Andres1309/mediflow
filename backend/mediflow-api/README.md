@@ -1,201 +1,326 @@
-# mediflow-api
+# MediFlow API
 
-This project contains source code and supporting files for a serverless application that you can deploy with the AWS Serverless Application Model (AWS SAM) command line interface (CLI). It includes the following files and folders:
+Backend serverless de MediFlow, desarrollado con TypeScript, Node.js 22 y AWS Serverless Application Model (AWS SAM).
 
-- `src` - Code for the application's Lambda function.
-- `events` - Invocation events that you can use to invoke the function.
-- `__tests__` - Unit tests for the application code. 
-- `template.yaml` - A template that defines the application's AWS resources.
+Este servicio administra los casos de atención, permite consultar su información e historial, registra valoraciones y actividades de seguimiento, y se integra con Amazon Bedrock para generar análisis informativos mediante Amazon Nova Lite.
 
-The application uses several AWS resources, including Lambda functions, an API Gateway API, and Amazon DynamoDB tables. These resources are defined in the `template.yaml` file in this project. You can update the template to add AWS resources through the same deployment process that updates your application code.
+## Arquitectura
 
-If you prefer to use an integrated development environment (IDE) to build and test your application, you can use the AWS Toolkit.  
-The AWS Toolkit is an open-source plugin for popular IDEs that uses the AWS SAM CLI to build and deploy serverless applications on AWS. The AWS Toolkit also adds step-through debugging for Lambda function code. 
+El backend utiliza los siguientes servicios:
 
-To get started, see the following:
+| Servicio | Función |
+|---|---|
+| AWS Lambda | Ejecuta la lógica de negocio mediante la función `CasesFunction`. |
+| Amazon API Gateway | Expone los endpoints REST. |
+| Amazon DynamoDB | Almacena los casos en la tabla `mediflow-cases`. |
+| Amazon Bedrock | Genera análisis informativos mediante Amazon Nova Lite. |
+| AWS SAM | Define y despliega los recursos serverless. |
+| Amazon CloudWatch | Permite consultar los registros de ejecución de Lambda. |
 
-* [CLion](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [GoLand](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [IntelliJ](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [WebStorm](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [Rider](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [PhpStorm](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [PyCharm](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [RubyMine](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [DataGrip](https://docs.aws.amazon.com/toolkit-for-jetbrains/latest/userguide/welcome.html)
-* [VS Code](https://docs.aws.amazon.com/toolkit-for-vscode/latest/userguide/welcome.html)
-* [Visual Studio](https://docs.aws.amazon.com/toolkit-for-visual-studio/latest/user-guide/welcome.html)
+### Flujo de procesamiento
 
-## Deploy the sample application
+```text
+Frontend Angular
+       |
+       v
+Amazon API Gateway
+       |
+       v
+AWS Lambda
+CasesFunction
+       |
+       +--------------------+
+       |                    |
+       v                    v
+Amazon DynamoDB       Amazon Bedrock
+mediflow-cases        Nova Lite
+       |                    |
+       +---------+----------+
+                 |
+                 v
+          Respuesta API
+```
 
-The AWS SAM CLI is an extension of the AWS CLI that adds functionality for building and testing Lambda applications. It uses Docker to run your functions in an Amazon Linux environment that matches Lambda. It can also emulate your application's build environment and API.
+## Tecnologías
 
-To use the AWS SAM CLI, you need the following tools:
+- Node.js 22.
+- TypeScript.
+- AWS Lambda.
+- AWS SAM.
+- Amazon API Gateway.
+- Amazon DynamoDB.
+- Amazon Bedrock.
+- AWS SDK for JavaScript v3.
+- Jest.
+- esbuild.
 
-* AWS SAM CLI - [Install the AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-install.html).
-* Node.js - [Install Node.js 22](https://nodejs.org/en/), including the npm package management tool.
-* Docker - [Install Docker community edition](https://hub.docker.com/search/?type=edition&offering=community).
+## Estructura del proyecto
 
-To build and deploy your application for the first time, run the following in your shell:
+```text
+mediflow-api/
+│
+├── src/
+│   ├── handlers/
+│   │   ├── cases.ts
+│   │   ├── get-all-items.mjs
+│   │   ├── get-by-id.mjs
+│   │   └── put-item.mjs
+│   │
+│   └── services/
+│       └── bedrock-ai.service.ts
+│
+├── events/
+├── __tests__/
+│   └── unit/
+│
+├── template.yaml
+├── samconfig.toml
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+La entrada principal de la función desplegada es `src/handlers/cases.ts`.
+
+Los archivos `get-all-items.mjs`, `get-by-id.mjs` y `put-item.mjs` corresponden a ejemplos heredados del proyecto inicial de AWS SAM; no son las funciones configuradas como endpoints principales en la plantilla actual.
+
+## Endpoints REST
+
+La API utiliza el stage `Prod`.
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/cases` | Crear un caso. |
+| GET | `/cases` | Consultar casos. |
+| GET | `/cases/{id}` | Consultar el detalle de un caso. |
+| POST | `/cases/{id}/ai-analysis` | Solicitar análisis mediante IA. |
+| POST | `/cases/{id}/nursing-review` | Iniciar la revisión de enfermería. |
+| PUT | `/cases/{id}/assessment` | Guardar una valoración. |
+| PUT | `/cases/{id}/medical-attention` | Iniciar la atención médica. |
+| PUT | `/cases/{id}/medical-attention/completion` | Registrar la finalización de la atención. |
+| GET | `/cases/{id}/history` | Consultar el historial del caso. |
+| GET | `/dashboard/stats` | Consultar estadísticas del tablero. |
+
+La URL base de la API desplegada se obtiene del output `ApiUrl` definido en `template.yaml`.
+
+## Integración con Amazon Bedrock
+
+MediFlow utiliza Amazon Bedrock para generar un análisis informativo a partir de la información reportada en cada caso.
+
+La integración se implementa en:
+
+```text
+src/services/bedrock-ai.service.ts
+```
+
+Se utiliza el paquete:
+
+```text
+@aws-sdk/client-bedrock-runtime
+```
+
+Y el comando `ConverseCommand` para invocar el modelo.
+
+### Modelo utilizado
+
+```text
+us.amazon.nova-lite-v1:0
+```
+
+### Información procesada
+
+El servicio recibe información como:
+
+- Motivo principal de consulta.
+- Descripción de síntomas.
+- Fecha o tiempo de inicio de los síntomas.
+- Antecedentes de atención por el mismo motivo.
+- Antecedentes médicos, cuando están disponibles.
+- Medicamentos actuales, cuando están disponibles.
+- Alergias conocidas, cuando están disponibles.
+
+### Resultado del análisis
+
+La respuesta se organiza en dos componentes principales:
+
+**1. Resumen informativo**
+- Síntomas reportados.
+- Tiempo de evolución.
+- Información relevante.
+- Señales de alerta.
+- Aspectos que requieren revisión profesional.
+
+**2. Sugerencia orientativa de prioridad asistencial**
+
+Los niveles definidos en el servicio son:
+
+- `IMMEDIATE`
+- `HIGH`
+- `MODERATE`
+- `LOW`
+- `INSUFFICIENT_INFORMATION`
+
+Estos niveles son sugerencias informativas generadas por IA. No representan una clasificación oficial de triaje ni sustituyen la evaluación de un profesional sanitario.
+
+El servicio también valida que la respuesta recibida sea JSON y que contenga la estructura esperada.
+
+## Requisitos previos
+
+Para construir y desplegar el backend necesitas:
+
+- Node.js 22.
+- npm.
+- AWS CLI.
+- AWS SAM CLI.
+- Docker, cuando se requiera para la ejecución local de funciones mediante SAM.
+- Una cuenta de AWS con permisos para los servicios utilizados.
+- Acceso al modelo de Amazon Bedrock en la región configurada.
+
+## Instalación
+
+Desde la carpeta del backend:
+
+```bash
+cd backend/mediflow-api
+npm install
+```
+
+## Variables de entorno
+
+La función utiliza las siguientes variables:
+
+| Variable | Descripción |
+|---|---|
+| `CASES_TABLE` | Nombre de la tabla DynamoDB utilizada para almacenar los casos. |
+| `DYNAMODB_ENDPOINT` | Endpoint opcional para conectarse a una instancia local de DynamoDB. |
+| `BEDROCK_MODEL_ID` | Identificador del modelo de Amazon Bedrock. |
+
+En el despliegue AWS SAM, las variables principales se configuran en `template.yaml`.
+
+El identificador del modelo utilizado es:
+
+```text
+us.amazon.nova-lite-v1:0
+```
+
+Para la ejecución local se utiliza el archivo `env.local.json`:
+
+```json
+{
+  "CasesFunction": {
+    "CASES_TABLE": "mediflow-cases",
+    "DYNAMODB_ENDPOINT": "http://host.docker.internal:8001"
+  }
+}
+```
+
+El endpoint local requiere que exista una instancia de DynamoDB accesible desde el entorno donde se ejecuta Lambda.
+
+No publiques credenciales, claves de acceso ni secretos en archivos de configuración.
+
+## Construcción del backend
+
+Para construir el proyecto con AWS SAM:
 
 ```bash
 sam build
-sam deploy --guided
 ```
 
-The first command will build the source of your application. The second command will package and deploy your application to AWS, with a series of prompts:
-
-* **Stack Name**: The name of the stack to deploy to CloudFormation. This should be unique to your account and region, and a good starting point would be something matching your project name.
-* **AWS Region**: The AWS region you want to deploy your app to.
-* **Confirm changes before deploy**: If set to yes, any change sets will be shown to you before execution for manual review. If set to no, the AWS SAM CLI will automatically deploy application changes.
-* **Allow SAM CLI IAM role creation**: Many AWS SAM templates, including this example, create AWS IAM roles required for the AWS Lambda function(s) included to access AWS services. By default, these are scoped down to minimum required permissions. To deploy an AWS CloudFormation stack which creates or modifies IAM roles, the `CAPABILITY_IAM` value for `capabilities` must be provided. If permission isn't provided through this prompt, to deploy this example you must explicitly pass `--capabilities CAPABILITY_IAM` to the `sam deploy` command.
-* **Save arguments to samconfig.toml**: If set to yes, your choices will be saved to a configuration file inside the project, so that in the future you can just re-run `sam deploy` without parameters to deploy changes to your application.
-
-The API Gateway endpoint API will be displayed in the outputs when the deployment is complete.
-
-## Use the AWS SAM CLI to build and test locally
-
-Build your application by using the `sam build` command.
+Para verificar los tipos de TypeScript:
 
 ```bash
-my-application$ sam build
+npm run typecheck
 ```
 
-The AWS SAM CLI installs dependencies that are defined in `package.json`, creates a deployment package, and saves it in the `.aws-sam/build` folder.
+## Pruebas
 
-Test a single function by invoking it directly with a test event. An event is a JSON document that represents the input that the function receives from the event source. Test events are included in the `events` folder in this project.
-
-Update the env.json file to include the physical ID of the DynamoDB table
-
-```
-{
-    "getAllItemsFunction": {
-        "SAMPLE_TABLE": "<mystack-mytable>"
-    },
-    "getByIdFunction": {
-        "SAMPLE_TABLE": "<mystack-mytable>"
-    },
-    "putItemFunction": {
-        "SAMPLE_TABLE": "<mystack-mytable>"
-    }
-  }
-```
-
-Run functions locally and invoke them with the `sam local invoke` command.
+Ejecutar las pruebas unitarias:
 
 ```bash
-my-application$ sam local invoke putItemFunction --event events/event-post-item.json --env-vars env.json
-my-application$ sam local invoke getAllItemsFunction --event events/event-get-all-items.json --env-vars env.json
+npm test
 ```
 
-The AWS SAM CLI can also emulate your application's API. Use the `sam local start-api` command to run the API locally on port 3000.
+Las pruebas se encuentran en:
+
+```text
+__tests__/unit/
+```
+
+## Ejecución local de la API
+
+Con las dependencias instaladas y los recursos locales configurados:
 
 ```bash
-my-application$ sam local start-api
-my-application$ curl http://localhost:3000/
+sam local start-api --env-vars env.local.json --port 3000
 ```
 
-The AWS SAM CLI reads the application template to determine the API's routes and the functions that they invoke. The `Events` property on each function's definition includes the route and method for each path.
+La API local estará disponible en:
 
-```yaml
-      Events:
-        Api:
-          Type: Api
-          Properties:
-            Path: /
-            Method: GET
+```text
+http://127.0.0.1:3000/
 ```
 
-## Test locally with dynamodb:
-1. Start DynamoDB Local in a Docker container (this example works on codespace) 
-```
-docker run --rm -p 8000:8000 -v /tmp:/data amazon/dynamodb-local
-```
-2. Run the following commands to start the sam local api:
-```
-sam local start-api --env-vars env.json --host 0.0.0.0 --debug
-```
-3. Create the local DynamoDB table (sample command below): 
-```
-aws dynamodb create-table --table-name SampleTable --attribute-definitions AttributeName=id,AttributeType=S --key-schema AttributeName=id,KeyType=HASH --billing-mode PAY_PER_REQUEST --endpoint-url http://127.0.0.1:8000
-```
-4. For testing - you can put an item into dynamodb local
-```
-aws dynamodb put-item \
-    --table-name SampleTable \
-    --item '{"id": {"S": "A1234"}, "name": {"S": "randeepx"}}' \
-    --endpoint-url http://127.0.0.1:8000
-```
-5. Scan your table to check for the item you just inserted
-```
-aws dynamodb scan --table-name SampleTable --endpoint-url http://127.0.0.1:8000
-```
-
-## Add a resource to your application
-The application template uses AWS SAM to define application resources. AWS SAM is an extension of AWS CloudFormation with a simpler syntax for configuring common serverless application resources, such as functions, triggers, and APIs. For resources that aren't included in the [AWS SAM specification](https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md), you can use the standard [AWS CloudFormation resource types](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-template-resource-type-ref.html).
-
-Update `template.yaml` to add a dead-letter queue to your application. In the **Resources** section, add a resource named **MyQueue** with the type **AWS::SQS::Queue**. Then add a property to the **AWS::Serverless::Function** resource named **DeadLetterQueue** that targets the queue's Amazon Resource Name (ARN), and a policy that grants the function permission to access the queue.
-
-```
-Resources:
-  MyQueue:
-    Type: AWS::SQS::Queue
-  getAllItemsFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: src/handlers/get-all-items.getAllItemsHandler
-      Runtime: nodejs22.x
-      DeadLetterQueue:
-        Type: SQS 
-        TargetArn: !GetAtt MyQueue.Arn
-      Policies:
-        - SQSSendMessagePolicy:
-            QueueName: !GetAtt MyQueue.QueueName
-```
-
-The dead-letter queue is a location for Lambda to send events that could not be processed. It's only used if you invoke your function asynchronously, but it's useful here to show how you can modify your application's resources and function configuration.
-
-Deploy the updated application.
+Por ejemplo, para consultar los casos:
 
 ```bash
-my-application$ sam deploy
+curl "http://127.0.0.1:3000/cases?limit=100"
 ```
 
-Open the [**Applications**](https://console.aws.amazon.com/lambda/home#/applications) page of the Lambda console, and choose your application. When the deployment completes, view the application resources on the **Overview** tab to see the new resource. Then, choose the function to see the updated configuration that specifies the dead-letter queue.
+La ejecución local de la integración con Bedrock requiere credenciales AWS válidas, permisos para invocar el modelo y acceso a la región configurada.
 
-## Fetch, tail, and filter Lambda function logs
+## Despliegue en AWS
 
-To simplify troubleshooting, the AWS SAM CLI has a command called `sam logs`. `sam logs` lets you fetch logs that are generated by your Lambda function from the command line. In addition to printing the logs on the terminal, this command has several nifty features to help you quickly find the bug.
+La configuración de despliegue se encuentra en:
 
-**NOTE:** This command works for all Lambda functions, not just the ones you deploy using AWS SAM.
+```text
+samconfig.toml
+```
+
+Parámetros principales:
+
+- Stack de CloudFormation: `mediflow`.
+- Región: `us-east-2`.
+- Capacidad IAM: `CAPABILITY_IAM`.
+
+Construir:
 
 ```bash
-my-application$ sam logs -n putItemFunction --stack-name sam-app --tail
+sam build
 ```
 
-**NOTE:** This uses the logical name of the function within the stack. This is the correct name to use when searching logs inside an AWS Lambda function within a CloudFormation stack, even if the deployed function name varies due to CloudFormation's unique resource name generation.
-
-You can find more information and examples about filtering Lambda function logs in the [AWS SAM CLI documentation](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-logging.html).
-
-## Unit tests
-
-Tests are defined in the `__tests__` folder in this project. Use `npm` to install the [Jest test framework](https://jestjs.io/) and run unit tests.
+Desplegar:
 
 ```bash
-my-application$ npm install
-my-application$ npm run test
+sam deploy
 ```
 
-## Cleanup
+La plantilla `template.yaml` define los recursos y permisos necesarios para la función Lambda, la API y DynamoDB.
 
-To delete the sample application that you created, use the AWS CLI. Assuming you used your project name for the stack name, you can run the following:
+El endpoint de API Gateway se publica como output `ApiUrl` del stack.
+
+## Registros y monitoreo
+
+La función Lambda utiliza registros en formato JSON.
+
+Para consultar los registros mediante AWS SAM:
 
 ```bash
-sam delete --stack-name mediflow-api
+sam logs -n CasesFunction --stack-name mediflow --tail --region us-east-2
 ```
 
-## Resources
+También puedes consultar los registros desde Amazon CloudWatch Logs en la consola de AWS.
 
-For an introduction to the AWS SAM specification, the AWS SAM CLI, and serverless application concepts, see the [AWS SAM Developer Guide](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html).
+## Consideraciones de seguridad y alcance
 
-Next, you can use the AWS Serverless Application Repository to deploy ready-to-use apps that go beyond Hello World samples and learn how authors developed their applications. For more information, see the [AWS Serverless Application Repository main page](https://aws.amazon.com/serverless/serverlessrepo/) and the [AWS Serverless Application Repository Developer Guide](https://docs.aws.amazon.com/serverlessrepo/latest/devguide/what-is-serverlessrepo.html).
+Este backend forma parte de un MVP demostrativo.
+
+- Los datos utilizados en la demostración son ficticios.
+- Los permisos de Lambda se definen mediante políticas IAM.
+- La integración con Bedrock requiere permisos específicos de invocación del modelo.
+- El análisis generado por IA es informativo y no constituye diagnóstico médico, prescripción ni decisión clínica.
+- La sugerencia de prioridad no equivale a una clasificación oficial de triaje.
+- Antes de utilizar el sistema en un entorno clínico real se requieren controles adicionales de seguridad, privacidad, autenticación, auditoría, validación y cumplimiento normativo.
+
+---
+
+**MediFlow API — Backend serverless para la gestión y seguimiento inteligente de casos.**

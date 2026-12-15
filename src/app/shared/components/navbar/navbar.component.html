@@ -1,13 +1,7 @@
 <header class="mf-navbar">
   <div class="mf-container nav-inner">
     <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="MediFlow Inicio">
-      <span class="brand-mark" aria-hidden="true">
-        <app-icon name="brand" [size]="22" [strokeWidth]="2.2" />
-      </span>
-      <span class="brand-text">
-        <span class="brand-name">MediFlow</span>
-        <span class="brand-sub">Urgencias Digital</span>
-      </span>
+      <img src="images/logo-8.png" alt="MediFlow - Urgencias Digital" class="brand-logo" />
     </a>
 
     <button
@@ -30,12 +24,7 @@
       >
         Inicio
       </a>
-      <a
-        routerLink="/registro"
-        routerLinkActive="is-active"
-        class="nav-link"
-        (click)="closeMenu()"
-      >
+      <a routerLink="/registro" routerLinkActive="is-active" class="nav-link" (click)="closeMenu()">
         Pre-registro
       </a>
 
